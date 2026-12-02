@@ -56,7 +56,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .muted{color:var(--muted)}
 .banner{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:.7em 1em;font-size:.9rem;color:var(--muted)}
 .banner b{color:var(--ink)}
-input[type=text],input[type=number],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.55em .7em;width:100%;min-width:0}
+input[type=text],input[type=search],input[type=number],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.55em .7em;width:100%;min-width:0}
 textarea{resize:vertical;line-height:1.5}
 .field{display:grid;gap:.3em}
 .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
@@ -263,6 +263,94 @@ body:not(.guest) .guest-only{display:none!important}
   .lib-head .btn svg{width:16px;height:16px}
   .brand h1{font-size:2rem}
 }
+/* ---------- Aufgeräumte Bedienung ---------- */
+#library{gap:18px;padding-top:20px}
+.lib-head{padding:18px 20px}
+.head-acts{gap:8px}
+.lib-head .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lib-head .btn svg{width:18px;height:18px}
+/* Menüs (Popover) */
+.menu{position:fixed;z-index:65;min-width:240px;max-width:min(340px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px}
+.menu[hidden]{display:none!important}
+.menu>button{display:flex;gap:12px;align-items:center;text-align:left;border:0;background:transparent;border-radius:10px;padding:.65em .75em;font-weight:600;width:100%;min-height:44px}
+.menu>button:hover,.menu>button:focus-visible{background:var(--accent-soft)}
+.menu>button svg{width:20px;height:20px;flex:none;color:var(--muted)}
+.menu>button span{display:grid;gap:1px}
+.menu>button small{font-weight:400;color:var(--muted);font-size:.8rem}
+.menu-hint{margin:4px 8px 6px;font-size:.8rem;color:var(--muted)}
+.menu .label{padding:6px 10px 2px}
+.drop-overlay{position:fixed;inset:10px;z-index:80;border:3px dashed var(--accent);border-radius:24px;background:color-mix(in srgb,var(--paper) 88%,transparent);display:grid;place-items:center;pointer-events:none}
+.drop-overlay div{font-family:var(--font-head);text-transform:uppercase;font-weight:800;font-size:1.8rem;color:var(--ink)}
+/* Weiterlesen */
+.resume{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;box-shadow:var(--shadow)}
+.resume .label{grid-column:1/-1}
+.resume .rt{font-family:var(--font-read);font-weight:600;font-size:1.25rem;line-height:1.25;overflow-wrap:anywhere}
+.resume .rm{color:var(--muted);font-size:.88rem}
+.resume .bar{grid-column:1/-1;margin-top:6px}
+.resume .ra{grid-row:2/4;grid-column:2;display:flex;gap:8px;align-items:center}
+.resume .play{width:56px;height:56px}
+@media (max-width:560px){.resume{grid-template-columns:minmax(0,1fr) auto}.resume .rt{font-size:1.1rem}.resume .ra .btn{display:none}}
+/* Kurse */
+.cchip.empty{background:transparent;color:var(--muted);border-style:dashed}
+.cchip.empty[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-style:solid}
+.yearplan{border-top:1px solid var(--line);padding-top:4px}
+.yearplan>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:.5em 0;font-weight:600;color:var(--muted)}
+.yearplan>summary::-webkit-details-marker{display:none}
+.yearplan>summary::before{content:"›";display:inline-block;width:.9em;transition:transform .15s}
+.yearplan[open]>summary::before{transform:rotate(90deg)}
+.yearplan>summary .grow{flex:1}
+.yearplan>summary button{border:0;background:transparent;color:var(--accent-text);font-weight:600;padding:.2em .4em;border-radius:8px}
+.yearplan .cgroups{display:grid;gap:10px;padding:4px 0 8px}
+/* Texte: Werkzeuge, Liste */
+.doc-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.doc-tools input[type=search]{flex:1 1 220px;width:auto;border-radius:999px;padding-left:1em}
+.doc-tools select{width:auto;border-radius:999px}
+.seg-sm{padding:2px}
+.seg-sm label{flex:0 1 auto;padding:.35em .75em;font-size:.88rem}
+.docs.list{grid-template-columns:1fr;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.doc-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.doc-row:last-child{border-bottom:0}
+.doc-row:hover{background:var(--accent-soft)}
+.doc-row .t{font-family:var(--font-read);font-weight:600;overflow-wrap:anywhere}
+.doc-row .m{font-size:.82rem;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.doc-row .mini{width:70px;height:4px;border-radius:9px;background:var(--line);overflow:hidden;display:inline-block}
+.doc-row .mini i{display:block;height:100%;background:var(--accent)}
+.doc-row .acts{grid-row:1/3;grid-column:2;display:flex;gap:4px}
+.doc-row .acts .btn{min-height:36px;padding:.3em .8em;font-size:.86rem}
+.doc-card{cursor:default}
+.no-results{grid-column:1/-1;color:var(--muted);padding:8px 2px}
+/* Lesemodus */
+.r-title b{font-family:var(--font-ui);text-transform:none;font-weight:700;font-size:1rem;letter-spacing:0}
+@media (max-width:560px){.r-title b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.92rem;line-height:1.2}}
+.p-pos{max-width:1180px;margin:0 auto 4px;display:flex;align-items:center;gap:10px;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.p-pos input{flex:1;accent-color:var(--accent);height:18px;margin:0}
+.p-pos span{min-width:3.6em}
+.p-pos span:last-child{text-align:right}
+.rate-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 8px}
+.rate-chips button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:.35em .75em;font-weight:600;font-variant-numeric:tabular-nums}
+.rate-chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.r-body{padding-bottom:170px}
+/* Einstellungen */
+.set-nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:-18px;background:var(--surface);padding:8px 0;margin:-8px 0 0;z-index:2;scrollbar-width:none}
+.set-nav a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.3em .8em;font-size:.85rem;font-weight:600}
+.set-nav a:hover{border-color:var(--ink)}
+.set-sec{display:grid;gap:12px;padding-top:6px;scroll-margin-top:56px}
+.set-sec+.set-sec{border-top:1px solid var(--line);padding-top:16px}
+.set-sec h3{font-family:var(--font-head);text-transform:uppercase;font-weight:800;font-size:1.15rem;letter-spacing:.02em;margin:0}
+.switch{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{transform:translateX(18px)}
+.switch span{display:grid;gap:1px;padding-top:2px}
+.switch small{color:var(--muted);font-size:.8rem}
+.more-voices>summary{cursor:pointer;font-weight:600;color:var(--accent-text);padding:.3em 0}
+.more-voices[open]>summary{margin-bottom:8px}
+/* Funktionen ausblenden */
+body.no-ai .ai-only{display:none!important}
+body.no-dict #btnDictate,body.no-dict #btnMic{display:none!important}
+body.no-plan .plan-only{display:none!important}
+input[type=range]{accent-color:var(--accent)}
 /* Kursplan & Kurse nach Studienjahr */
 .courses.grouped{display:grid;gap:12px;overflow:visible}
 .cgroup{display:grid;gap:6px}
@@ -329,6 +417,9 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
   <symbol id="i-word" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 12l1.2 5 1.6-4 1.6 4 1.2-5"/></g></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></g></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></g></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></g></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></g></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></symbol>
 </svg>
@@ -339,13 +430,24 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
       <div class="brand-mark"><svg><use href="#i-book"/></svg></div>
       <div><h1>Lesestimme</h1><p>Texte hören, Stellen notieren, sauber zitieren.</p></div>
     </div>
-    <div class="row">
+    <div class="row head-acts">
       <button class="btn" id="btnInstall" hidden>Als Mac-App installieren</button>
-      <button class="btn" id="btnPhone"><svg><use href="#i-phone"/></svg>Aufs Handy</button>
-      <button class="btn" id="btnExportAll"><svg><use href="#i-word"/></svg>Notizen exportieren</button>
-      <button class="btn ghost" id="btnSettings1" aria-label="Einstellungen"><svg><use href="#i-gear"/></svg>Einstellungen</button>
+      <button class="btn primary" id="btnAdd" aria-haspopup="menu"><svg><use href="#i-plus"/></svg>Hinzufügen</button>
+      <button class="btn" id="btnMenu" aria-haspopup="menu" aria-label="Menü"><svg><use href="#i-dots"/></svg><span class="hide-sm">Menü</span></button>
     </div>
   </header>
+  <div class="menu" id="addMenu" role="menu" hidden>
+    <button role="menuitem" id="mAddFile"><svg><use href="#i-word"/></svg><span>Datei(en) wählen<small>PDF, E-Book, Word, PowerPoint, Fotos von Seiten</small></span></button>
+    <button role="menuitem" id="btnFolder"><svg><use href="#i-list"/></svg><span>Ganzen Ordner wählen<small>Alle Dateien auf einmal in einen Kurs</small></span></button>
+    <p class="menu-hint">Tipp: Dateien und Ordner kannst du auch einfach ins Fenster ziehen.</p>
+  </div>
+  <div class="menu" id="libMenu" role="menu" hidden>
+    <button role="menuitem" id="mPlan" class="plan-only"><svg><use href="#i-list"/></svg><span>Kursplan</span></button>
+    <button role="menuitem" id="btnExportAll"><svg><use href="#i-word"/></svg><span>Notizen als Word exportieren</span></button>
+    <button role="menuitem" id="btnPhone"><svg><use href="#i-phone"/></svg><span>Aufs Handy</span></button>
+    <button role="menuitem" id="btnSettings1"><svg><use href="#i-gear"/></svg><span>Einstellungen</span></button>
+  </div>
+  <div class="drop-overlay" id="dropOverlay" hidden><div>Loslassen zum Hinzufügen</div></div>
 
   <div id="syncBanner" class="banner" hidden></div>
   <div id="backupBanner" class="banner row" hidden style="justify-content:space-between">
@@ -357,16 +459,18 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
     <span class="row" style="gap:6px"><button class="btn primary" id="phoneBannerHow">So geht’s</button><button class="btn ghost" id="phoneBannerX" aria-label="Hinweis ausblenden">✕</button></span>
   </div>
 
-  <label class="drop" id="drop" for="fileIn">
+  <section class="resume" id="resume" hidden aria-label="Weiterlesen"></section>
+
+  <label class="drop" id="drop" for="fileIn" hidden>
     <div class="drop-text">
-      <strong>Datei hinzufügen</strong>
+      <strong>Ersten Text hinzufügen</strong>
       <span class="muted claude-only">Hierher ziehen oder antippen. Eingescannte Seiten erkennt die App automatisch per KI-Texterkennung.</span>
       <span class="muted web-only">Hierher ziehen oder antippen. Eingescannte Seiten und Fotos liest die App per Texterkennung direkt auf deinem Gerät.</span>
       <div class="formats"><span class="chip">PDF</span><span class="chip">EPUB</span><span class="chip">WORD</span><span class="chip">POWERPOINT</span><span class="chip">FOTOS VON SEITEN</span><span class="chip">TXT / MD / HTML</span></div>
     </div>
     <span class="row" style="gap:8px">
       <span class="btn primary">Datei wählen</span>
-      <button type="button" class="btn" id="btnFolder">Ordner wählen</button>
+      <button type="button" class="btn" id="btnFolder2">Ordner wählen</button>
     </span>
     <input type="file" id="fileIn" hidden multiple accept=".pdf,.epub,.docx,.pptx,.txt,.md,.markdown,.html,.htm,image/*">
   </label>
@@ -390,6 +494,19 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
       </div>
     </div>
     <p class="muted small" id="courseDelHint" hidden style="margin:0">Nochmal auf „Wirklich löschen“ tippen. Die Texte bleiben erhalten und landen unter „Alle Texte“.</p>
+    <div class="doc-tools" id="docTools" hidden>
+      <input type="search" id="docQ" placeholder="Texte durchsuchen …" aria-label="Texte durchsuchen" autocomplete="off">
+      <select id="docSort" aria-label="Sortieren">
+        <option value="opened">Zuletzt gelesen</option><option value="created">Neu hinzugefügt</option><option value="title">Titel A–Z</option><option value="author">Autor:in A–Z</option><option value="progress">Fortschritt</option>
+      </select>
+      <div class="seg seg-sm" id="docFilter" role="radiogroup" aria-label="Filter">
+        <label><input type="radio" name="docF" value="all" checked>Alle</label>
+        <label><input type="radio" name="docF" value="new">Neu</label>
+        <label><input type="radio" name="docF" value="busy">Angefangen</label>
+        <label><input type="radio" name="docF" value="done">Fertig</label>
+      </div>
+      <button class="icon-btn" id="docView" aria-label="Ansicht wechseln" title="Liste / Kacheln"><svg><use href="#i-list"/></svg></button>
+    </div>
     <div class="docs" id="docs"></div>
   </section>
 
@@ -412,9 +529,14 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
     <button class="icon-btn" id="btnBack" aria-label="Zur Bibliothek"><svg><use href="#i-back"/></svg></button>
     <div class="r-title"><b id="rTitle"></b><span id="rProg"></span></div>
     <button class="icon-btn" id="btnToc" aria-label="Inhalt und Suche" title="Inhalt und Suche (F)"><svg><use href="#i-search"/></svg></button>
-    <button class="icon-btn" id="btnExportDoc" aria-label="Notizen als Word exportieren" title="Notizen als Word"><svg><use href="#i-word"/></svg></button>
-    <button class="icon-btn" id="btnSettings2" aria-label="Stimme und Einstellungen"><svg><use href="#i-gear"/></svg></button>
-    <button class="icon-btn mobile-only" id="btnSide" aria-label="Notizen und KI"><svg><use href="#i-list"/></svg></button>
+    <button class="icon-btn mobile-only" id="btnSide" aria-label="Notizen" title="Notizen"><svg><use href="#i-list"/></svg></button>
+    <button class="icon-btn" id="btnRMenu" aria-haspopup="menu" aria-label="Weitere Optionen" title="Weitere Optionen"><svg><use href="#i-dots"/></svg></button>
+  </div>
+  <div class="menu" id="rMenu" role="menu" hidden>
+    <button role="menuitem" id="mToc"><svg><use href="#i-search"/></svg><span>Inhalt &amp; Suche</span></button>
+    <button role="menuitem" id="btnExportDoc"><svg><use href="#i-word"/></svg><span>Notizen als Word</span></button>
+    <button role="menuitem" id="mEditDoc"><svg><use href="#i-note"/></svg><span>Angaben zum Text</span></button>
+    <button role="menuitem" id="btnSettings2"><svg><use href="#i-gear"/></svg><span>Stimme &amp; Einstellungen</span></button>
   </div>
   <div class="r-body">
     <article class="text" id="text" lang="de"></article>
@@ -443,7 +565,17 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
     </aside>
   </div>
   <button class="btn jump" id="btnJump" hidden><svg><use href="#i-up"/></svg>Zur Vorlesestelle</button>
+  <div class="menu rate-menu" id="rateMenu" role="menu" hidden>
+    <div class="label">Tempo</div>
+    <div class="rate-chips" id="rateChips"></div>
+    <button role="menuitem" id="mVoice"><svg><use href="#i-gear"/></svg><span>Stimme wählen …<small id="mVoiceName"></small></span></button>
+  </div>
   <div class="player">
+    <div class="p-pos">
+      <span id="posPage"></span>
+      <input type="range" id="pPos" min="0" max="1" value="0" step="1" aria-label="Position im Text">
+      <span id="posPct"></span>
+    </div>
     <div class="player-in">
       <div class="p-group">
         <button class="rate" id="btnRate" aria-label="Tempo">1,0×</button>
@@ -526,34 +658,62 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
 <!-- Einstellungen -->
 <div class="scrim" id="dlgSettings" hidden>
   <div class="sheet">
-    <div class="sheet-head"><h2>Stimme &amp; Einstellungen</h2><button type="button" class="icon-btn" data-close aria-label="Schließen">✕</button></div>
-    <div class="label">Stimme</div>
-    <div class="voices" id="voiceList"></div>
-    <p class="muted" style="margin:0;font-size:.85rem" id="voiceHint"></p>
-    <label class="field"><span class="label">Tempo <span id="rateVal"></span></span><input type="range" id="rateRange" min="0.7" max="2" step="0.05"></label>
-    <p class="muted small" id="rateHint" style="margin:-6px 0 0" hidden>Bis 1,5× liest die Claude-Stimme, schneller (bis 2×) übernimmt automatisch die Gerätestimme.</p>
-    <label class="field"><span class="label">Schriftgröße</span><input type="range" id="fontRange" min="0.95" max="1.6" step="0.05"></label>
-    <div class="field"><span class="label">Darstellung</span>
+    <div class="sheet-head"><h2>Einstellungen</h2><button type="button" class="icon-btn" data-close aria-label="Schließen">✕</button></div>
+    <nav class="set-nav" id="setNav" aria-label="Bereiche">
+      <a href="#setVoice">Stimme</a><a href="#setRead">Lesen</a><a href="#setLook">Darstellung</a><a href="#setFeat">Funktionen</a><a href="#setData">Daten</a><a href="#setHelp">Hilfe</a>
+    </nav>
+
+    <section class="set-sec" id="setVoice">
+      <h3>Stimme</h3>
+      <div class="voices" id="voiceList"></div>
+      <details class="more-voices" id="moreVoices"><summary id="moreVoicesSum">Weitere Gerätestimmen</summary><div class="voices" id="voiceListMore"></div></details>
+      <p class="muted small" style="margin:0" id="voiceHint"></p>
+    </section>
+
+    <section class="set-sec" id="setRead">
+      <h3>Lesen</h3>
+      <label class="field"><span class="label">Tempo <span id="rateVal"></span></span><input type="range" id="rateRange" min="0.7" max="2" step="0.05"></label>
+      <p class="muted small" id="rateHint" style="margin:-6px 0 0" hidden>Bis 1,5× liest die Claude-Stimme, schneller (bis 2×) übernimmt automatisch die Gerätestimme.</p>
+      <label class="field"><span class="label">Schriftgröße</span><input type="range" id="fontRange" min="0.95" max="1.6" step="0.05"></label>
+      <div id="docLangRow" class="field" hidden><span class="label">Sprache dieses Textes</span>
+        <select id="docLang"><option value="de">Deutsch</option><option value="en">Englisch</option><option value="fr">Französisch</option><option value="es">Spanisch</option></select></div>
+      <label class="switch"><input type="checkbox" id="optResume"><span>Nach einer Notiz automatisch weiterlesen</span></label>
+      <label class="switch"><input type="checkbox" id="optWake"><span>Bildschirm beim Vorlesen anlassen</span></label>
+    </section>
+
+    <section class="set-sec" id="setLook">
+      <h3>Darstellung</h3>
       <div class="seg" id="themeSeg">
         <label><input type="radio" name="theme" value="auto">Automatisch</label>
         <label><input type="radio" name="theme" value="light">Hell</label>
         <label><input type="radio" name="theme" value="dark">Dunkel</label>
       </div>
-    </div>
-    <label class="row" style="gap:8px"><input type="checkbox" id="optResume"> Nach dem Speichern einer Notiz automatisch weiterlesen</label>
-    <label class="row" style="gap:8px"><input type="checkbox" id="optWake"> Bildschirm beim Vorlesen anlassen</label>
-    <div id="docLangRow" class="field" hidden><span class="label">Sprache dieses Textes</span>
-      <select id="docLang"><option value="de">Deutsch</option><option value="en">Englisch</option><option value="fr">Französisch</option><option value="es">Spanisch</option></select></div>
-    <div class="label">Sicherung</div>
-    <p class="muted small" style="margin:-6px 0 0">Speichert alle Texte, Notizen, Kurse und den Lesestand in einer Datei. Damit kannst du alles wiederherstellen oder auf ein anderes Gerät übertragen.</p>
-    <div class="backup-tools">
-      <button type="button" class="btn" id="backupSave">Sicherung speichern</button>
-      <button type="button" class="btn" id="backupLoad">Sicherung laden</button>
-      <input type="file" id="backupIn" hidden accept=".json,application/json">
-    </div>
-    <p class="muted small" id="backupLast" style="margin:0"></p>
-    <div><button type="button" class="btn ghost" id="btnWelcome" style="padding-left:0">Einführung nochmal ansehen</button></div>
-    <div class="label">Als App nutzen</div>
+    </section>
+
+    <section class="set-sec" id="setFeat">
+      <h3>Funktionen</h3>
+      <p class="muted small" style="margin:-4px 0 0">Was du nicht brauchst, blendest du aus. Deine Daten bleiben erhalten.</p>
+      <label class="switch ai-only"><input type="checkbox" id="featAi"><span>KI-Hilfe &amp; Querlesen<small>Absätze erklären, zusammenfassen, Fragen an alle Texte</small></span></label>
+      <label class="switch"><input type="checkbox" id="featDict"><span>Notiz per Sprache<small>Mikrofon-Knopf im Player</small></span></label>
+      <label class="switch"><input type="checkbox" id="featPlan"><span>Kursplan &amp; Studienjahre<small>Kurse nach Jahr 1, Jahr 2 … sortieren</small></span></label>
+      <label class="switch"><input type="checkbox" id="featBackup"><span>An Sicherung erinnern<small>Alle 14 Tage ein Hinweis in der Bibliothek</small></span></label>
+    </section>
+
+    <section class="set-sec" id="setData">
+      <h3>Daten &amp; Sicherung</h3>
+      <p class="muted small" style="margin:-4px 0 0">Speichert alle Texte, Notizen, Kurse und den Lesestand in einer Datei. Damit kannst du alles wiederherstellen oder auf ein anderes Gerät übertragen.</p>
+      <div class="backup-tools">
+        <button type="button" class="btn" id="backupSave">Sicherung speichern</button>
+        <button type="button" class="btn" id="backupLoad">Sicherung laden</button>
+        <input type="file" id="backupIn" hidden accept=".json,application/json">
+      </div>
+      <p class="muted small" id="backupLast" style="margin:0"></p>
+    </section>
+
+    <section class="set-sec" id="setHelp">
+      <h3>Hilfe</h3>
+      <div><button type="button" class="btn" id="btnWelcome">Einführung nochmal ansehen</button></div>
+      <details class="more-voices"><summary>Als App nutzen</summary>
     <div class="howto">
       <b>Handy (iPhone und Android)</b>
       <p class="muted" style="margin:0">Tippe in der Bibliothek auf „Aufs Handy“. Dort steht Schritt für Schritt, wie du die Lesestimme auf den Home-Bildschirm legst.</p>
@@ -561,6 +721,8 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
       <ol class="claude-only"><li>In der Claude-Desktop-App diese Seite öffnen und „Als Mac-App installieren“ wählen (Knopf oben in der Bibliothek oder im Menü der Seite).</li><li>Für die Claude-Stimme und das Diktat: die Seite in Chrome öffnen, dann Menü › „Streamen, speichern und teilen“ › „Seite als App installieren“.</li></ol>
       <ol class="web-only"><li>Safari: Menü „Ablage“ › „Zum Dock hinzufügen“.</li><li>Chrome: Menü ⋮ › „Streamen, speichern und teilen“ › „Seite als App installieren“.</li><li>Edge: Menü … › „Apps“ › „Diese Seite als App installieren“.</li></ol>
     </div>
+      </details>
+    </section>
   </div>
 </div>
 
@@ -1630,6 +1792,7 @@ const Store = {
 /* ================= Einstellungen ================= */
 const PIPER_VOICES_DEFAULT = "de_DE-thorsten-medium";
 const Settings = Object.assign({ engine: "claude", voice: "buttery", deviceVoice: "", piperVoice: PIPER_VOICES_DEFAULT, rate: 1, font: 1.18, resume: true, wake: true }, LS.get("settings", {}));
+Settings.feat = Object.assign({ ai: true, dict: true, plan: true, backup: true }, Settings.feat || {});
 function saveSettings() { LS.set("settings", Settings); }
 document.documentElement.style.setProperty("--read-size", Settings.font + "rem");
 /* Darstellung: Automatisch (folgt System bzw. Claude), Hell oder Dunkel. Hält die Wahl fest, auch wenn die Umgebung das Thema umstellt. */
@@ -1940,6 +2103,7 @@ const Reader = {
     const pct = this.S.length ? Math.round((i / Math.max(1, this.S.length - 1)) * 100) : 0;
     const p = this.S[i]?.p;
     $("#rProg").textContent = `${pct} %` + (p != null ? ` · ${this.meta.pageWord === "Folie" ? "Folie" : "Seite"} ${p}` : "");
+    Pos.update();
     if (scroll && sp) this.scrollTo(sp);
     else if (sp && this.playing) {
       const r = sp.getBoundingClientRect(), vh = window.innerHeight;
@@ -2464,8 +2628,11 @@ $("#aiSave").onclick = async () => { const l = AI.last; if (!l) return; await St
 $("#aiSpeak").onclick = () => AI.last && Speech.speakText(AI.last.text);
 
 /* ================= Einstellungen-Dialog ================= */
+// Spaß- und Effektstimmen der Systeme (macOS/iOS) gehören nicht in die erste Auswahl
+const NOVELTY_VOICE = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Grandma|Grandpa|Rocko|Shelley|Reed|Sandy|Flo|Eddy|Fred|Junior|Kathy|Ralph)\b/i;
 function renderSettings() {
-  const list = $("#voiceList"); list.replaceChildren();
+  const list = $("#voiceList"); list.replaceChildren(); $("#voiceListMore").replaceChildren();
+  let target = list;
   const opt = (name, value, title, sub, checked) => {
     const l = el("label", "vopt"); const i = el("input"); i.type = "radio"; i.name = "voice"; i.value = value; i.checked = checked;
     const d = el("div"); d.append(el("b", null, title)); if (sub) d.append(el("small", null, sub)); l.append(i, d);
@@ -2476,17 +2643,24 @@ function renderSettings() {
       saveSettings(); if (Speech.active) { Speech.stop(); Reader.setPlaying(false); }
       preview();
     };
-    list.append(l);
+    target.append(l);
   };
   if (Speech.tts) CLAUDE_VOICES.forEach(([v, t]) => opt("voice", "claude:" + v, "Claude-Stimme · " + t, "Sehr natürlich, kostenlos mit deinem Claude-Konto", Settings.engine === "claude" && Settings.voice === v));
   const lang = Reader.meta ? Reader.lang : "de";
   if (Piper.supported() && lang === "de") PIPER_VOICES.forEach(([id, name, g]) => opt("voice", "piper:" + id, "Natürliche Stimme · " + name,
     `${g}${id === PIPER_VOICES_DEFAULT ? " · empfohlen" : ""} · klingt auf jedem Gerät gleich ·${LS.get("piper:" + id, false) ? "geladen, funktioniert offline" : "einmaliger Download ca. 60 MB"}`, Settings.engine === "piper" && Settings.piperVoice === id));
-  const dv = Speech.deviceVoices().filter((v) => v.lang.toLowerCase().startsWith(lang)).slice(0, 12);
+  const all = Speech.deviceVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
   const sel = Speech.pickDeviceVoice(lang);
   const devSel = Settings.engine === "device" || (Settings.engine === "claude" && !Speech.tts) || (Settings.engine === "piper" && (lang !== "de" || !Piper.supported()));
-  dv.forEach((v) => opt("voice", "device:" + v.voiceURI, v.name.replace(/^Microsoft\s+/, ""), (v.localService ? "Gerätestimme, funktioniert offline" : "Online-Stimme deines Browsers"), devSel && sel?.voiceURI === v.voiceURI));
-  if (!Speech.tts && !dv.length) list.append(el("div", "banner", "Auf diesem Gerät wurde keine passende Stimme gefunden."));
+  // Erste Auswahl: die gewählte Gerätestimme plus die zwei besten normalen; der Rest klappt auf
+  const good = all.filter((v) => !NOVELTY_VOICE.test(v.name));
+  const main = [...new Set([...(sel ? [sel] : []), ...good.slice(0, 2)])];
+  const rest = all.filter((v) => !main.includes(v));
+  const dopt = (v) => opt("voice", "device:" + v.voiceURI, v.name.replace(/^Microsoft\s+/, "").replace(/\s*\(Deutsch \(Deutschland\)\)/, ""), (v.localService ? "Gerätestimme, funktioniert offline" : "Online-Stimme deines Browsers"), devSel && sel?.voiceURI === v.voiceURI);
+  main.forEach(dopt);
+  target = $("#voiceListMore"); rest.forEach(dopt); target = list;
+  $("#moreVoices").hidden = !rest.length; $("#moreVoicesSum").textContent = `Weitere Gerätestimmen (${rest.length})`;
+  if (!Speech.tts && !all.length) list.append(el("div", "banner", "Auf diesem Gerät wurde keine passende Stimme gefunden."));
   $("#voiceHint").textContent = WEB
     ? "Tipp: Am natürlichsten klingen in Microsoft Edge die „Natural“-Stimmen, auf iPhone und Mac die Stimmen mit „Premium“ oder „Erweitert“. iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen. Mac: Systemeinstellungen › Bedienungshilfen › Gesprochene Inhalte › Systemstimme › Stimmen verwalten."
     : Speech.tts
@@ -2497,6 +2671,7 @@ function renderSettings() {
   $("#fontRange").value = Settings.font; $("#optResume").checked = Settings.resume; $("#optWake").checked = Settings.wake;
   document.querySelectorAll('#themeSeg input').forEach((i) => (i.checked = i.value === (Settings.theme || "auto")));
   $("#docLangRow").hidden = !Reader.meta; if (Reader.meta) $("#docLang").value = Reader.lang;
+  $("#featAi").checked = Settings.feat.ai; $("#featDict").checked = Settings.feat.dict; $("#featPlan").checked = Settings.feat.plan; $("#featBackup").checked = Settings.feat.backup;
   const lb = LS.get("lastBackup", 0);
   $("#backupLast").textContent = lb ? "Letzte Sicherung: " + new Date(lb).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : "Noch keine Sicherung gespeichert.";
 }
@@ -2504,7 +2679,9 @@ function preview() {
   const t = Reader.meta?.lang === "en" ? "This is how I sound when reading your texts." : "So klinge ich, wenn ich deine Texte vorlese.";
   Speech.speakText(t);
 }
-function openSettings() { renderSettings(); open("#dlgSettings"); }
+function openSettings() { Menu.close(); renderSettings(); open("#dlgSettings"); $("#dlgSettings .sheet").scrollTop = 0; }
+// Sprungleiste in den Einstellungen: nur im Dialog scrollen, die Adresse nicht ändern
+document.querySelectorAll("#setNav a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); $(a.getAttribute("href")).scrollIntoView({ block: "start", behavior: "smooth" }); }));
 $("#btnSettings1").onclick = openSettings; $("#btnSettings2").onclick = openSettings;
 $("#rateRange").oninput = (e) => { $("#rateVal").textContent = fmtRate(+e.target.value); };
 $("#rateRange").onchange = (e) => setRateTo(+e.target.value);
@@ -2624,32 +2801,46 @@ function renderCourses() {
   const nav = $("#courses"); nav.replaceChildren();
   if (Library.course && (!Store.courses.has(Library.course) || Library.course === "__plan")) Library.course = "";
   const all = [...Store.docs.values()].filter((d) => d.id !== "__sample");
-  const chip = (box, id, name, n) => { const b = el("button", "cchip"); b.append(document.createTextNode(name), el("small", null, String(n))); b.setAttribute("aria-pressed", Library.course === id); b.onclick = () => Library.setCourse(id); box.append(b); };
-  const addBtn = () => { const add = el("button", "cchip add", "+ Kurs"); add.onclick = () => { Library.renaming = null; $("#courseName").value = ""; fillYearSelect($("#courseNewYear"), currentStudyYear()); $("#courseNewYear").hidden = false; $("#courseForm").hidden = false; $("#courseName").focus(); }; return add; };
-  const planBtn = () => { const p = el("button", "cchip plan", Plan.start() ? "Kursplan bearbeiten" : "IGW-Kursplan einrichten"); p.onclick = () => Plan.open(); return p; };
+  const count = (id) => all.filter((d) => d.course === id).length;
+  // Zähler nur, wenn es Texte gibt; leere Kurse gestrichelt
+  const chip = (box, id, name, n) => { const b = el("button", "cchip" + (id && !n ? " empty" : "")); b.append(document.createTextNode(name)); if (n) b.append(el("small", null, String(n))); b.setAttribute("aria-pressed", Library.course === id); b.onclick = () => Library.setCourse(Library.course === id && id ? "" : id); box.append(b); };
+  const addBtn = () => { const add = el("button", "cchip add", "+ Kurs"); add.onclick = () => { Library.renaming = null; $("#courseName").value = ""; fillYearSelect($("#courseNewYear"), currentStudyYear()); $("#courseNewYear").hidden = !Settings.feat.plan; $("#courseForm").hidden = false; $("#courseName").focus(); }; return add; };
   const groups = Library.groupedCourses();
-  const grouped = !!Plan.start() || groups.some(([y]) => y);
-  nav.classList.toggle("grouped", grouped);
-  if (!grouped) {
+  const usePlan = Settings.feat.plan && (!!Plan.start() || groups.some(([y]) => y));
+  nav.classList.toggle("grouped", usePlan);
+  if (!usePlan) {
     chip(nav, "", "Alle Texte", all.length);
-    for (const c of Library.sortedCourses()) chip(nav, c.id, c.name, all.filter((d) => d.course === c.id).length);
-    nav.append(addBtn(), planBtn());
+    for (const c of Library.sortedCourses()) chip(nav, c.id, c.name, count(c.id));
+    nav.append(addBtn());
+    if (Settings.feat.plan && !Plan.start()) { const p = el("button", "cchip plan", "IGW-Kursplan einrichten"); p.onclick = () => Plan.open(); nav.append(p); }
   } else {
-    const top = el("div", "ctop"); chip(top, "", "Alle Texte", all.length); top.append(addBtn(), planBtn()); nav.append(top);
-    const now = currentStudyYear(), hasNow = groups.some(([y]) => y === now);
+    // Oben: Kurse mit Texten, Kurse des aktuellen Jahres und der gewählte Kurs. Der ganze Plan liegt aufklappbar darunter.
+    const now = currentStudyYear();
+    const top = el("div", "ctop"); chip(top, "", "Alle Texte", all.length);
+    const shown = Library.sortedCourses().filter((c) => count(c.id) || c.year === now || c.id === Library.course)
+      .sort((a, b) => (b.year === now) - (a.year === now) || count(b.id) - count(a.id) || a.name.localeCompare(b.name, "de"));
+    for (const c of shown) chip(top, c.id, c.name, count(c.id));
+    top.append(addBtn()); nav.append(top);
+    const total = Library.sortedCourses().length;
+    const plan = el("details", "yearplan"); plan.open = LS.get("planOpen", false);
+    const sum = el("summary"); sum.append(el("span", "grow", `Alle Kurse nach Studienjahr (${total})`));
+    const edit = el("button", null, "Kursplan bearbeiten"); edit.onclick = (e) => { e.preventDefault(); Plan.open(); }; sum.append(edit);
+    plan.append(sum); plan.addEventListener("toggle", () => LS.set("planOpen", plan.open));
+    const box = el("div", "cgroups");
+    const hasNow = groups.some(([y]) => y === now);
     Library.openYears ??= new Set(LS.get("openYears", []));
     groups.forEach(([y, cs], k) => {
-      // aufgeklappt: aktuelles Jahr, Jahr des gewählten Kurses, selbst geöffnete Jahre (ohne aktuelles Jahr: das erste)
       const isOpen = y === now || cs.some((c) => c.id === Library.course) || Library.openYears.has(y || "-") || (!hasNow && k === 0);
       const g = el("details", "cgroup" + (y === now ? " cur" : "")); g.open = isOpen;
-      const n = cs.reduce((a, c) => a + all.filter((d) => d.course === c.id).length, 0);
+      const n = cs.reduce((a, c) => a + count(c.id), 0);
       const h = el("summary", "cgroup-h", y ? Plan.label(y) : "Weitere Kurse");
       if (y === now) h.append(el("span", "now", "aktuell"));
       h.append(el("span", "cnt", `${cs.length} Kurse${n ? ` · ${n} Texte` : ""}`));
       g.addEventListener("toggle", () => { const key = y || "-"; if (g.open) Library.openYears.add(key); else Library.openYears.delete(key); LS.set("openYears", [...Library.openYears]); });
-      const chips = el("div", "cgroup-chips"); for (const c of cs) chip(chips, c.id, c.name, all.filter((d) => d.course === c.id).length);
-      g.append(h, chips); nav.append(g);
+      const chips = el("div", "cgroup-chips"); for (const c of cs) chip(chips, c.id, c.name, count(c.id));
+      g.append(h, chips); box.append(g);
     });
+    plan.append(box); nav.append(plan);
   }
   const c = Store.courses.get(Library.course);
   $("#docsLabel").textContent = c ? c.name : "Alle Texte";
@@ -2672,17 +2863,63 @@ $("#courseDelete").onclick = async () => {
   if ($("#courseDelHint").hidden) { $("#courseDelHint").hidden = false; $("#courseDelete").textContent = "Wirklich löschen"; return; }
   const id = Library.course; Library.setCourse(""); await Store.deleteCourse(id); toast("Kurs gelöscht. Die Texte sind unter „Alle Texte“.");
 };
+const pctOf = (d) => (d.n > 1 ? Math.round(((d.pos || 0) / (d.n - 1)) * 100) : 0);
+const statusOf = (d) => { const p = pctOf(d); return p >= 97 ? "done" : p > 0 || (d.pos || 0) > 0 ? "busy" : "new"; };
+/* Weiterlesen: der zuletzt geöffnete, nicht fertige Text, mit einem Tipp weiterhören */
+function renderResume() {
+  const box = $("#resume");
+  const d = [...Store.docs.values()].filter((x) => x.id !== "__sample" && statusOf(x) !== "done").sort((a, b) => (b.opened || 0) - (a.opened || 0))[0];
+  box.hidden = !d || !!Library.course || !!($("#docQ").value.trim());
+  if (box.hidden) return;
+  box.replaceChildren();
+  const pct = pctOf(d), c = Store.courses.get(d.course);
+  box.append(el("div", "label", statusOf(d) === "new" ? "Als Nächstes" : "Weiterlesen"));
+  const info = el("div"); info.append(el("div", "rt", d.title), el("div", "rm", shortCite(d).slice(1, -1) + (c ? " · " + c.name : "") + ` · ${pct} % gelesen`));
+  const acts = el("div", "ra");
+  const o = el("button", "btn", "Öffnen"); o.onclick = () => Reader.open(d.id);
+  const p = el("button", "play"); p.setAttribute("aria-label", "Weiterhören"); p.title = "Weiterhören";
+  p.innerHTML = '<svg><use href="#i-play"/></svg>'; p.onclick = async () => { await Reader.open(d.id); Reader.play(); };
+  acts.append(o, p);
+  const bar = el("div", "bar"); const fill = el("i"); fill.style.width = pct + "%"; bar.append(fill);
+  box.append(info, acts, bar);
+}
+const DocView = {
+  sort: LS.get("docSort", "opened"), filter: "all", list: LS.get("docList", false),
+  apply(docs) {
+    const q = $("#docQ").value.trim().toLowerCase();
+    if (q) docs = docs.filter((d) => [d.title, d.author, d.year, Store.courses.get(d.course)?.name].join(" ").toLowerCase().includes(q));
+    if (this.filter !== "all") docs = docs.filter((d) => statusOf(d) === this.filter);
+    const by = { opened: (a, b) => (b.opened || 0) - (a.opened || 0), created: (a, b) => (b.created || 0) - (a.created || 0),
+      title: (a, b) => a.title.localeCompare(b.title, "de"), author: (a, b) => bibSortKey(a).localeCompare(bibSortKey(b), "de") || a.title.localeCompare(b.title, "de"),
+      progress: (a, b) => pctOf(b) - pctOf(a) || (b.opened || 0) - (a.opened || 0) }[this.sort] || ((a, b) => 0);
+    return docs.sort(by);
+  },
+};
+$("#docSort").value = DocView.sort;
+$("#docSort").onchange = () => { DocView.sort = $("#docSort").value; LS.set("docSort", DocView.sort); renderLibrary(); };
+$("#docQ").addEventListener("input", () => renderLibrary());
+document.querySelectorAll("#docFilter input").forEach((i) => (i.onchange = () => { DocView.filter = i.value; renderLibrary(); }));
+$("#docView").onclick = () => { DocView.list = !DocView.list; LS.set("docList", DocView.list); renderLibrary(); };
 function renderLibrary() {
   renderCourses();
   const box = $("#docs"); box.replaceChildren();
-  const docs = Library.docsInScope().sort((a, b) => (b.opened || 0) - (a.opened || 0));
+  const inScope = Library.docsInScope();
+  const totalDocs = [...Store.docs.keys()].filter((k) => k !== "__sample").length;
   $("#btnExportAll").hidden = !Store.notes.size && !Store.docs.size;
-  $("#ask").hidden = WEB || !docs.length;
+  $("#ask").hidden = WEB || !inScope.length;
+  $("#drop").hidden = totalDocs > 0; // große Ablage nur, solange die Bibliothek leer ist
+  $("#docTools").hidden = inScope.length < 2 && !$("#docQ").value;
+  $("#docView").innerHTML = `<svg><use href="#i-${DocView.list ? "grid" : "list"}"/></svg>`;
+  box.classList.toggle("list", DocView.list);
+  renderResume();
   renderBackupBanner();
+  const docs = DocView.apply(inScope.slice());
+  if (inScope.length && !docs.length) { box.classList.remove("list"); box.append(el("p", "no-results", "Keine Texte passen zu Suche oder Filter.")); return; }
   if (!docs.length) {
+    box.classList.remove("list");
     const e = el("div", "empty"); e.style.gridColumn = "1/-1";
     if (Library.course) {
-      e.append(el("b", null, "Noch keine Texte in diesem Kurs"), el("span", "muted", "Füge oben eine Datei hinzu – sie landet automatisch in diesem Kurs. Bestehende Texte ordnest du über „Angaben“ einem Kurs zu."));
+      e.append(el("b", null, "Noch keine Texte in diesem Kurs"), el("span", "muted", "Tippe oben auf „Hinzufügen“ oder „Ordner laden“ – die Texte landen automatisch in diesem Kurs. Bestehende Texte ordnest du über „Angaben“ einem Kurs zu."));
     } else {
       e.append(el("b", null, "Noch keine Texte"), el("span", "muted", "Füge oben ein PDF, EPUB oder eine Word-Datei hinzu. Oder probiere die App zuerst mit einem kurzen Beispieltext aus."));
       const b = el("button", "btn", "Beispieltext öffnen"); b.style.justifySelf = "start";
@@ -2690,6 +2927,22 @@ function renderLibrary() {
       e.append(b);
     }
     box.append(e); return;
+  }
+  if (DocView.list) {
+    for (const d of docs) {
+      const r = el("div", "doc-row"); r.tabIndex = 0;
+      const pct = pctOf(d), nc = Store.notesFor(d.id).length, c = Store.courses.get(d.course);
+      r.append(el("div", "t", d.title));
+      const m = el("div", "m"); const mini = el("span", "mini"); const mi = el("i"); mi.style.width = pct + "%"; mini.append(mi);
+      m.append(el("span", null, shortCite(d).slice(1, -1) + (c && !Library.course ? " · " + c.name : "")), mini, el("span", null, `${pct} %`));
+      if (nc) m.append(el("span", null, nc === 1 ? "1 Notiz" : `${nc} Notizen`));
+      r.append(m);
+      const acts = el("div", "acts"); const ed = el("button", "btn ghost", "Angaben"); ed.onclick = (e) => { e.stopPropagation(); openEdit(d); };
+      acts.append(ed); r.append(acts);
+      r.onclick = () => Reader.open(d.id); r.onkeydown = (e) => { if (e.key === "Enter") Reader.open(d.id); };
+      box.append(r);
+    }
+    return;
   }
   for (const d of docs) {
     const c = el("div", "doc-card");
@@ -2904,7 +3157,7 @@ const Backup = {
 };
 function renderBackupBanner() {
   const b = $("#backupBanner");
-  if (!WEB && !Store.guest) { b.hidden = true; return; }
+  if ((!WEB && !Store.guest) || !Settings.feat.backup) { b.hidden = true; return; }
   const n = [...Store.docs.keys()].filter((k) => k !== "__sample").length;
   const last = LS.get("lastBackup", 0), day = 864e5;
   if (n > 0 && !LS.get("firstDocAt", 0)) LS.set("firstDocAt", Date.now());
@@ -3131,16 +3384,83 @@ $("#fileIn").addEventListener("change", (e) => {
   // mehrere Dokumente (keine Fotos) auf einmal: wie ein Ordner importieren
   if (fs.length > 1 && !fs.every((f) => f.type.startsWith("image/"))) Batch.open(fs); else Importer.pick(fs);
 });
-const drop = $("#drop");
-["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
-["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
-drop.addEventListener("drop", async (e) => {
+/* Dateien und Ordner überall in der Bibliothek ablegen */
+async function handleDrop(e) {
   const entries = [...(e.dataTransfer.items || [])].map((i) => i.webkitGetAsEntry?.()).filter(Boolean); // synchron holen, bevor der Drop-Inhalt verfällt
   const files = [...e.dataTransfer.files];
+  if (!files.length && !entries.length) return;
   if (entries.some((en) => en.isDirectory)) { Batch.open(await filesFromEntries(entries)); return; }
   if (files.length > 1 && !files.every((f) => f.type.startsWith("image/"))) { Batch.open(files); return; }
   Importer.pick(files);
-});
+}
+let dragDepth = 0;
+const isFileDrag = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+document.addEventListener("dragenter", (e) => { if (!isFileDrag(e) || Reader.meta) return; e.preventDefault(); dragDepth++; $("#dropOverlay").hidden = false; });
+document.addEventListener("dragover", (e) => { if (!isFileDrag(e) || Reader.meta) return; e.preventDefault(); });
+document.addEventListener("dragleave", (e) => { if (!isFileDrag(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $("#dropOverlay").hidden = true; });
+document.addEventListener("drop", (e) => { if (!isFileDrag(e) || Reader.meta) return; e.preventDefault(); dragDepth = 0; $("#dropOverlay").hidden = true; handleDrop(e); });
+$("#btnFolder2").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); Batch.target = Library.course; $("#folderIn").click(); });
+
+/* ================= Menüs (Hinzufügen, Bibliothek, Lesemodus, Tempo) ================= */
+const Menu = {
+  cur: null,
+  open(menu, anchor, viaKeyboard) {
+    if (this.cur === menu) { this.close(); return; }
+    this.close(); menu.hidden = false; this.cur = menu; this.anchor = anchor;
+    const r = anchor.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight, pad = 12;
+    let left = Math.min(Math.max(pad, r.right - mw), innerWidth - mw - pad);
+    let top = r.bottom + 6; if (top + mh > innerHeight - pad) top = Math.max(pad, r.top - mh - 6); // bei Platzmangel nach oben (Player)
+    menu.style.left = left + "px"; menu.style.top = top + "px";
+    anchor.setAttribute("aria-expanded", "true");
+    if (viaKeyboard) menu.querySelector("button")?.focus({ preventScroll: true }); // nur bei Tastatur, sonst stört der Fokusrahmen
+  },
+  close() { if (!this.cur) return; this.cur.hidden = true; this.anchor?.setAttribute("aria-expanded", "false"); this.cur = null; },
+};
+document.addEventListener("click", (e) => { if (Menu.cur && !Menu.cur.contains(e.target) && !Menu.anchor?.contains(e.target)) Menu.close(); }, true);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && Menu.cur) { Menu.close(); e.stopPropagation(); } });
+window.addEventListener("resize", () => Menu.close());
+document.querySelectorAll(".menu").forEach((m) => m.addEventListener("click", (e) => { if (e.target.closest("button[role=menuitem]")) Menu.close(); }));
+$("#btnAdd").onclick = (e) => Menu.open($("#addMenu"), $("#btnAdd"), e.detail === 0);
+$("#btnMenu").onclick = (e) => Menu.open($("#libMenu"), $("#btnMenu"), e.detail === 0);
+$("#mAddFile").onclick = () => $("#fileIn").click();
+$("#mPlan").onclick = () => Plan.open();
+$("#btnRMenu").onclick = (e) => Menu.open($("#rMenu"), $("#btnRMenu"), e.detail === 0);
+$("#mToc").onclick = () => Toc.open();
+$("#mEditDoc").onclick = () => { const d = Reader.meta && Store.docs.get(Reader.meta.id); if (d && d.id !== "__sample") openEdit(d); };
+
+/* Tempo-Menü im Player */
+const RATES = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+function renderRateMenu() {
+  const box = $("#rateChips"); box.replaceChildren();
+  for (const r of RATES) { const b = el("button", null, fmtRate(r)); b.setAttribute("aria-pressed", Math.abs(Settings.rate - r) < 0.01); b.onclick = () => { setRateTo(r); renderRateMenu(); }; box.append(b); }
+  const name = Speech.engine === "piper" || Settings.engine === "piper" ? "Natürliche Stimme · " + (PIPER_VOICES.find((v) => v[0] === Settings.piperVoice)?.[1] || "")
+    : Settings.engine === "claude" && Speech.tts ? "Claude-Stimme · " + (CLAUDE_VOICES.find((v) => v[0] === Settings.voice)?.[1] || "") : "Gerätestimme";
+  $("#mVoiceName").textContent = "Aktuell: " + name;
+}
+$("#btnRate").onclick = (e) => { renderRateMenu(); Menu.open($("#rateMenu"), $("#btnRate"), e.detail === 0); };
+$("#mVoice").onclick = () => { openSettings(); setTimeout(() => $("#setVoice").scrollIntoView({ block: "start" }), 50); };
+
+/* Position im Text: Schieberegler im Player */
+const Pos = {
+  update() {
+    const n = Reader.S.length, i = Reader.idx, r = $("#pPos");
+    if (document.activeElement !== r) { r.max = Math.max(1, n - 1); r.value = i; }
+    const p = Reader.S[i]?.p;
+    $("#posPage").textContent = p != null ? (Reader.meta?.pageWord === "Folie" ? "Folie " : "S. ") + p : "";
+    $("#posPct").textContent = (n > 1 ? Math.round((i / (n - 1)) * 100) : 0) + " %";
+  },
+};
+$("#pPos").addEventListener("input", (e) => { const i = +e.target.value, p = Reader.S[i]?.p; $("#posPage").textContent = p != null ? "S. " + p : ""; $("#posPct").textContent = Math.round((i / Math.max(1, Reader.S.length - 1)) * 100) + " %"; });
+$("#pPos").addEventListener("change", (e) => { Reader.jump(+e.target.value); e.target.blur(); });
+
+/* Funktionen ein-/ausblenden */
+function applyFeatures() {
+  const f = Settings.feat, b = document.body;
+  b.classList.toggle("no-ai", !f.ai); b.classList.toggle("no-dict", !f.dict); b.classList.toggle("no-plan", !f.plan);
+  if (!f.ai && $("#tabAi").getAttribute("aria-selected") === "true") $("#tabNotes").click();
+}
+[["featAi", "ai"], ["featDict", "dict"], ["featPlan", "plan"], ["featBackup", "backup"]].forEach(([id, k]) => ($("#" + id).onchange = (e) => { Settings.feat[k] = e.target.checked; saveSettings(); applyFeatures(); renderLibrary(); }));
+applyFeatures();
 $("#importForm").addEventListener("submit", (e) => { e.preventDefault(); if (!Importer.busy) Importer.run(); });
 
 // Beim Lesen ändert sich alle 15 s nur der Lesestand: Notizspalte nur neu aufbauen, wenn sich Notizen geändert haben
