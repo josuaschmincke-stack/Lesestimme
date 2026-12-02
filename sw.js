@@ -2,7 +2,7 @@
    App-Dateien: erst aus dem Netz (damit Updates sofort ankommen), sonst aus dem Speicher.
    Bibliotheken und Schriften von CDNs: haben feste Versionen, also aus dem Speicher, wenn vorhanden.
    Bei jeder Änderung an index.html die Versionsnummer hochzählen. */
-const VERSION = "lesestimme-v4";
+const VERSION = "lesestimme-v5";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const CDN = ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 

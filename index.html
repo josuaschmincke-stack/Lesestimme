@@ -351,6 +351,18 @@ body.no-ai .ai-only{display:none!important}
 body.no-dict #btnDictate,body.no-dict #btnMic{display:none!important}
 body.no-plan .plan-only{display:none!important}
 body:not(.piper) .piper-only{display:none!important}
+/* Hörmarken */
+.markbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;width:min(560px,calc(100% - 24px));
+  display:flex;align-items:center;gap:10px;background:var(--navy);color:var(--navy-ink);border-radius:18px;padding:10px 8px 10px 12px;box-shadow:var(--shadow)}
+.markbar[hidden]{display:none!important}
+body.reading .markbar{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+.mk-ic{width:36px;height:36px;border-radius:11px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.mk-ic svg{width:20px;height:20px}
+.mk-t{flex:1;min-width:0;display:grid}
+.mk-t b{font-size:.92rem}
+.mk-t small{color:var(--navy-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.markbar .btn.primary{min-height:38px;padding:.35em .9em}
+.markbar .icon-btn{color:var(--navy-ink);width:38px;height:38px}
 #audScope label{flex:none;text-align:left;display:flex;gap:8px;justify-content:space-between;padding:.7em .9em}
 #audScope label small{color:var(--muted);font-weight:500}
 input[type=range]{accent-color:var(--accent)}
@@ -642,6 +654,7 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
     </div>
     <button type="button" class="btn mic" id="btnMic" hidden><svg><use href="#i-mic"/></svg><span id="micLabel">Sprechen</span></button>
     <div class="partial" id="micPartial" hidden></div>
+    <p class="muted small" id="micNote" hidden style="margin:-6px 0 0">Die Spracherkennung läuft über deinen Browser (Safari über Apple, Chrome über Google).</p>
     <textarea id="noteText" rows="5" placeholder="Deine Gedanken zu dieser Stelle …"></textarea>
     <div class="field">
       <span class="label">Themen</span>
@@ -934,6 +947,13 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
       </div>
     </div>
   </div>
+</div>
+
+<div class="markbar" id="markBar" hidden role="status">
+  <span class="mk-ic"><svg><use href="#i-note"/></svg></span>
+  <span class="mk-t"><b id="markTitle"></b><small id="markSub"></small></span>
+  <button type="button" class="btn primary" id="markGo">Notiz machen</button>
+  <button type="button" class="icon-btn" id="markSkip" aria-label="Gemerkte Stellen verwerfen" title="Verwerfen">✕</button>
 </div>
 
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="Abbildung groß"><img id="lightboxImg" alt="Abbildung"></div>
@@ -1928,7 +1948,9 @@ const Media = {
   ok: "mediaSession" in navigator,
   setup() {
     if (!this.ok) return; const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch {} };
-    h("play", () => Reader.meta && Reader.play()); h("pause", () => Reader.pause()); h("stop", () => Reader.pause());
+    h("play", () => Reader.meta && Reader.play());
+    // Pause vom Sperrbildschirm oder Kopfhörer: Stelle als Hörmarke merken, um später eine Notiz dazu zu machen
+    h("pause", () => { const was = Reader.playing; Reader.pause(); if (was) Marks.add(); }); h("stop", () => { const was = Reader.playing; Reader.pause(); if (was) Marks.add(); });
     h("previoustrack", () => Reader.meta && Reader.jump(Reader.idx - 1)); h("nexttrack", () => Reader.meta && Reader.jump(Reader.idx + 1));
     h("seekbackward", () => Reader.meta && Reader.jump(Math.max(0, Reader.idx - 3))); h("seekforward", () => Reader.meta && Reader.jump(Reader.idx + 3));
   },
@@ -2327,7 +2349,7 @@ const Notes = {
     $("#noteHead").textContent = n.id ? "Notiz bearbeiten" : "Notiz zur Stelle";
     $("#noteText").value = n.text || ""; $("#qNone").checked = n.q === false; $("#noteDelete").hidden = !n.id;
     $("#noteSave").textContent = this.wasPlaying && Settings.resume ? "Speichern & weiterlesen" : "Speichern";
-    $("#btnMic").hidden = !this.dict; $("#micPartial").hidden = true;
+    $("#btnMic").hidden = !this.dict; $("#micPartial").hidden = true; $("#micNote").hidden = !this.webDict;
     this.tags = [...(n.tags || [])]; $("#tagIn").value = ""; this.renderTags();
     this.updateQuote(); open("#dlgNote"); this.micUi();
     if (!withMic || !this.dict) setTimeout(() => $("#noteText").focus(), 50);
@@ -2352,7 +2374,7 @@ const Notes = {
     n.updated = Date.now();
     close("#dlgNote");
     try { await Store.saveNote(n); toast("Notiz gespeichert."); } catch (e) { console.error(e); toast("Notiz konnte nicht gespeichert werden.", 5000); }
-    this.after();
+    Marks.resolve(); this.after();
   },
   addTag(t) {
     t = t.replace(/[,;]+$/, "").trim().slice(0, 60); if (!t) return;
@@ -2370,7 +2392,7 @@ const Notes = {
     const q = $("#tagIn").value.trim().toLowerCase();
     this.allTags().filter((t) => !this.tags.includes(t) && (!q || t.toLowerCase().includes(q))).slice(0, 10).forEach((t) => { const b = el("button", "tchip sugg", "+ " + t); b.type = "button"; b.onclick = () => { this.addTag(t); $("#tagIn").value = ""; this.renderTags(); }; sg.append(b); });
   },
-  async cancel() { await this.stopMic(); close("#dlgNote"); this.after(); },
+  async cancel() { await this.stopMic(); close("#dlgNote"); Marks.resolve(); this.after(); },
   after() { const resume = this.wasPlaying && Settings.resume; this.wasPlaying = false; if (resume) Reader.play(); },
   startMic() {
     const d = this.dict; if (!d || this.listening) return;
@@ -2390,6 +2412,7 @@ const Notes = {
   },
   async init() {
     this.dict = await Cap.dictation;
+    if (!this.dict) { this.dict = makeWebDictation(); this.webDict = !!this.dict; } // ohne Claude: Spracherkennung des Browsers
     if (!this.dict) return;
     this.dict.onPartial(({ text }) => { $("#micPartial").textContent = text || "Ich höre zu …"; });
     this.dict.onFinal(({ text }) => { if (!text) return; const ta = $("#noteText"); ta.value = (ta.value ? ta.value.replace(/\s*$/, " ") : "") + text.trim(); $("#micPartial").textContent = ""; });
@@ -2998,6 +3021,7 @@ function renderLibrary() {
   box.classList.toggle("list", DocView.list);
   renderResume();
   renderBackupBanner();
+  Marks.render();
   const docs = DocView.apply(inScope.slice());
   if (inScope.length && !docs.length) { box.classList.remove("list"); box.append(el("p", "no-results", "Keine Texte passen zu Suche oder Filter.")); return; }
   if (!docs.length) {
@@ -3582,6 +3606,62 @@ $("#audGo").onclick = () => AudioExport.run();
 $("#audCancel").onclick = () => { if (AudioExport.busy) AudioExport.stop = true; else close("#dlgAudio"); };
 $("#audClose").onclick = () => $("#audCancel").click();
 document.body.classList.toggle("piper", Piper.supported());
+
+/* ================= Hörmarken: beim Hören pausiert (Sperrbildschirm/Kopfhörer) → später Notiz dazu ================= */
+const Marks = {
+  list: LS.get("marks", []), cur: null,
+  save() { LS.set("marks", this.list); this.render(); },
+  add() {
+    const m = Reader.meta; if (!m || m.id === "__sample" || !Reader.S.length) return;
+    const s = Reader.idx;
+    if (this.list.some((x) => x.docId === m.id && Math.abs(x.s - s) <= 1)) return; // gleiche Stelle nicht doppelt
+    this.list.push({ id: uid8(), docId: m.id, s, page: Reader.pageOf(s), title: m.title, at: Date.now() }); this.save();
+  },
+  valid() { this.list = this.list.filter((x) => Store.docs.has(x.docId)); return this.list; },
+  render() {
+    const bar = $("#markBar"), L = this.valid();
+    const busy = !$("#dlgNote").hidden;
+    bar.hidden = !L.length || busy;
+    if (bar.hidden) return;
+    const m = L[0];
+    $("#markTitle").textContent = L.length === 1 ? "1 Stelle beim Hören gemerkt" : `${L.length} Stellen beim Hören gemerkt`;
+    $("#markSub").textContent = (m.page ? (Store.docs.get(m.docId)?.pageWord === "Folie" ? "Folie " : "S. ") + m.page + " · " : "") + m.title;
+  },
+  async go() {
+    const m = this.valid()[0]; if (!m) return;
+    this.cur = m; $("#markBar").hidden = true;
+    if (Reader.meta?.id !== m.docId) await Reader.open(m.docId);
+    Reader.jump(Math.min(m.s, Reader.S.length - 1));
+    Notes.begin(false);
+  },
+  // Notiz gespeichert oder abgebrochen: diese Marke ist erledigt
+  resolve() { if (!this.cur) { this.render(); return; } const id = this.cur.id; this.cur = null; this.list = this.list.filter((x) => x.id !== id); this.save(); },
+  clear() { this.list = []; this.save(); toast("Gemerkte Stellen verworfen."); },
+};
+$("#markGo").onclick = () => Marks.go();
+$("#markSkip").onclick = () => Marks.clear();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) Marks.render(); });
+
+/* Spracheingabe über den Browser (wenn Claude-Diktat fehlt): gleiche Schnittstelle wie die Claude-Diktierfunktion */
+function makeWebDictation() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
+  let rec = null, onP, onF, onS, stopped = null;
+  return {
+    onPartial(f) { onP = f; }, onFinal(f) { onF = f; }, onState(f) { onS = f; },
+    start() {
+      return new Promise((res, rej) => {
+        rec = new SR(); rec.lang = (Reader.lang || "de") === "en" ? "en-US" : "de-DE"; rec.continuous = true; rec.interimResults = true;
+        let started = false;
+        rec.onstart = () => { started = true; onS?.({ state: "listening" }); res(); };
+        rec.onresult = (e) => { let interim = ""; for (let k = e.resultIndex; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) onF?.({ text: r[0].transcript }); else interim += r[0].transcript; } onP?.({ text: interim }); };
+        rec.onerror = (e) => { const code = /not-allowed|service-not-allowed/.test(e.error) ? "not_granted" : e.error; if (!started) rej({ code }); onS?.({ state: "idle", reason: code === "not_granted" ? "not_granted" : "error" }); };
+        rec.onend = () => { onS?.({ state: "idle", reason: "stopped" }); stopped?.(); stopped = null; rec = null; };
+        try { rec.start(); } catch (e) { rej(e); }
+      });
+    },
+    stop() { return new Promise((res) => { if (!rec) { res(); return; } stopped = res; try { rec.stop(); } catch { res(); } setTimeout(res, 1500); }); },
+  };
+}
 
 /* Tempo-Menü im Player */
 const RATES = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
