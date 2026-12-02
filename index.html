@@ -350,6 +350,9 @@ body:not(.guest) .guest-only{display:none!important}
 body.no-ai .ai-only{display:none!important}
 body.no-dict #btnDictate,body.no-dict #btnMic{display:none!important}
 body.no-plan .plan-only{display:none!important}
+body:not(.piper) .piper-only{display:none!important}
+#audScope label{flex:none;text-align:left;display:flex;gap:8px;justify-content:space-between;padding:.7em .9em}
+#audScope label small{color:var(--muted);font-weight:500}
 input[type=range]{accent-color:var(--accent)}
 /* Kursplan & Kurse nach Studienjahr */
 .courses.grouped{display:grid;gap:12px;overflow:visible}
@@ -535,6 +538,7 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
   <div class="menu" id="rMenu" role="menu" hidden>
     <button role="menuitem" id="mToc"><svg><use href="#i-search"/></svg><span>Inhalt &amp; Suche</span></button>
     <button role="menuitem" id="btnExportDoc"><svg><use href="#i-word"/></svg><span>Notizen als Word</span></button>
+    <button role="menuitem" id="mAudio" class="piper-only"><svg><use href="#i-play"/></svg><span>Als Audiodatei speichern<small>Zum Hören in jeder Musik-App</small></span></button>
     <button role="menuitem" id="mEditDoc"><svg><use href="#i-note"/></svg><span>Angaben zum Text</span></button>
     <button role="menuitem" id="btnSettings2"><svg><use href="#i-gear"/></svg><span>Stimme &amp; Einstellungen</span></button>
   </div>
@@ -750,7 +754,7 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
         <li><b>iPhone: unbedingt auf den Home-Bildschirm legen.</b> In Safari selbst löscht das iPhone die Daten von Webseiten, die du ein paar Tage nicht öffnest. Als App vom Home-Bildschirm bleiben sie erhalten.</li>
         <li>Am natürlichsten klingen die „Premium“- oder „Erweitert“-Stimmen (Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch). Danach in der Lesestimme unter Einstellungen auswählen.</li>
         <li>Notizen sprechen geht über das Mikrofon der Tastatur.</li>
-        <li>Lass beim Hören den Bildschirm an (Einstellung „Bildschirm beim Vorlesen anlassen“). Wechselt die App in den Hintergrund, pausiert das Vorlesen.</li>
+        <li><b>Mit Thorsten liest die App auch bei gesperrtem Bildschirm weiter.</b> Steuern kannst du dann über den Sperrbildschirm oder die Kopfhörer. Mit der Gerätestimme pausiert das Vorlesen, sobald der Bildschirm ausgeht. Für ganz lange Strecken: „⋯“ › „Als Audiodatei speichern“.</li>
       </ol>
     </div>
     <div class="howto claude-only">
@@ -823,6 +827,21 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
     <p class="muted" style="margin:0">Der Download ist hier nicht verfügbar. Kopiere den Text und füge ihn in Word ein.</p>
     <textarea id="copyText" rows="12" readonly></textarea>
     <button class="btn primary" id="btnCopy">Kopieren</button>
+  </div>
+</div>
+
+<!-- Als Audiodatei speichern -->
+<div class="scrim" id="dlgAudio" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h2>Als Audiodatei speichern</h2><button type="button" class="icon-btn" id="audClose" aria-label="Schließen">✕</button></div>
+    <p class="muted small" style="margin:0">Thorsten liest den Text als MP3-Datei ein. Die kannst du in jeder Musik- oder Dateien-App hören, auch mit gesperrtem Bildschirm, offline und mit eigenem Tempo.</p>
+    <div class="seg" id="audScope" style="flex-direction:column">
+      <label><input type="radio" name="audS" value="section" checked><span id="audSec">Aktueller Abschnitt</span></label>
+      <label><input type="radio" name="audS" value="rest"><span id="audRest">Ab hier bis zum Ende</span></label>
+      <label><input type="radio" name="audS" value="all"><span id="audAll">Ganzer Text</span></label>
+    </div>
+    <div class="progress" id="audProgress" hidden><div class="bar"><i id="audBar" style="width:0%"></i></div><div class="muted small" id="audStatus"></div></div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="audCancel">Abbrechen</button><button type="button" class="btn primary" id="audGo">Erstellen</button></div>
   </div>
 </div>
 
@@ -899,7 +918,7 @@ details.cgroup[open]>.cgroup-chips{padding-top:6px}
     <div class="w-step" data-step="3" hidden>
       <div class="w-badge"><svg><use href="#i-play"/></svg></div>
       <h2>Wähle deine Stimme</h2>
-      <p>Wir empfehlen die natürliche Stimme <b>Thorsten</b>. Sie klingt auf jedem Gerät gleich und funktioniert danach auch offline. Dafür lädt sie einmalig etwa 60 MB, am besten im WLAN.</p>
+      <p>Wir empfehlen die natürliche Stimme <b>Thorsten</b>. Sie klingt auf jedem Gerät gleich, funktioniert offline und <b>liest auch bei gesperrtem Bildschirm weiter</b>. Dafür lädt sie einmalig etwa 60 MB, am besten im WLAN.</p>
       <div class="w-voice">
         <button type="button" class="btn primary" id="wPiper">Thorsten laden (empfohlen)</button>
         <button type="button" class="btn" id="wDevice">Gerätestimme nutzen</button>
@@ -959,7 +978,7 @@ async function saveFile(name, blob) {
 function open(id) { $(id).hidden = false; }
 function close(id) { $(id).hidden = true; }
 document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => { const s = b.closest(".scrim"); if (s.id === "dlgImport" && Importer.busy) { Importer.cancel(); return; } s.hidden = true; }));
-document.querySelectorAll(".scrim").forEach((s) => s.addEventListener("click", (e) => { if (e.target === s && s.id !== "dlgNote" && !(s.id === "dlgImport" && Importer.busy) && !(s.id === "dlgBatch" && Batch.running)) s.hidden = true; }));
+document.querySelectorAll(".scrim").forEach((s) => s.addEventListener("click", (e) => { if (e.target === s && s.id !== "dlgNote" && !(s.id === "dlgImport" && Importer.busy) && !(s.id === "dlgBatch" && Batch.running) && !(s.id === "dlgAudio" && AudioExport.busy)) s.hidden = true; }));
 
 /* IndexedDB-Mini-Store (Cache + lokaler Modus) */
 const IDB = {
@@ -1887,6 +1906,39 @@ const Piper = {
   },
   async synth(text) { return (await this.call({ type: "speak", text })).wav; },
 };
+/* WAV lesen/zusammensetzen (Piper liefert 16-Bit-Mono-WAV) */
+function wavInfo(buf) {
+  const dv = new DataView(buf); let off = 12, rate = 22050, pcm = new Int16Array(0);
+  while (off + 8 <= dv.byteLength) {
+    const id = String.fromCharCode(dv.getUint8(off), dv.getUint8(off + 1), dv.getUint8(off + 2), dv.getUint8(off + 3)), len = dv.getUint32(off + 4, true);
+    if (id === "fmt ") rate = dv.getUint32(off + 12, true);
+    else if (id === "data") { const n = Math.floor(Math.min(len, dv.byteLength - off - 8) / 2) * 2; pcm = new Int16Array(buf.slice(off + 8, off + 8 + n)); break; }
+    off += 8 + len + (len & 1);
+  }
+  return { rate, pcm };
+}
+function makeWav(parts, samples, rate) {
+  const h = new DataView(new ArrayBuffer(44)), w = (o, s) => [...s].forEach((c, k) => h.setUint8(o + k, c.charCodeAt(0)));
+  w(0, "RIFF"); h.setUint32(4, 36 + samples * 2, true); w(8, "WAVE"); w(12, "fmt "); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
+  h.setUint32(24, rate, true); h.setUint32(28, rate * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); w(36, "data"); h.setUint32(40, samples * 2, true);
+  return new Blob([h.buffer, ...parts], { type: "audio/wav" });
+}
+/* Sperrbildschirm, Kopfhörer, Kontrollzentrum: Titel und Play/Pause/Vor/Zurück */
+const Media = {
+  ok: "mediaSession" in navigator,
+  setup() {
+    if (!this.ok) return; const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch {} };
+    h("play", () => Reader.meta && Reader.play()); h("pause", () => Reader.pause()); h("stop", () => Reader.pause());
+    h("previoustrack", () => Reader.meta && Reader.jump(Reader.idx - 1)); h("nexttrack", () => Reader.meta && Reader.jump(Reader.idx + 1));
+    h("seekbackward", () => Reader.meta && Reader.jump(Math.max(0, Reader.idx - 3))); h("seekforward", () => Reader.meta && Reader.jump(Reader.idx + 3));
+  },
+  meta(m) {
+    if (!this.ok || !m) return;
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: m.title, artist: [citeName(m), m.year].filter(Boolean).join(" "), album: Store.courses.get(m.course)?.name || "Lesestimme",
+      artwork: WEB ? [{ src: new URL("icon-512.png", location.href).href, sizes: "512x512", type: "image/png" }] : [] }); } catch {}
+  },
+  state(on) { if (this.ok) try { navigator.mediaSession.playbackState = on ? "playing" : "paused"; } catch {} },
+};
 const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
 const Speech = {
   tts: null, engine: null,
@@ -1974,54 +2026,86 @@ const Speech = {
     const first = !LS.get("piper:" + voice, false);
     if (Piper.readyVoice !== voice) $("#pStatus").textContent = "Natürliche Stimme wird vorbereitet …";
     Piper.load(voice, (l, t) => { if (tok === this.tok && t) $("#pStatus").textContent = `Natürliche Stimme wird geladen … ${Math.round((l * 100) / t)} %${first ? " (einmalig ca. 60 MB)" : ""}`; })
-      .then(() => { if (tok !== this.tok || !this.active) return; Reader.setPlaying(true); this.piperPlay(i, tok); })
+      .then(() => { if (tok !== this.tok || !this.active) return; Reader.setPlaying(true); this.piperRun(i, tok); })
       .catch((e) => {
         console.error(e); if (tok !== this.tok) return;
         Piper.failed = true; toast("Die natürliche Stimme konnte hier nicht geladen werden. Ich nutze die Gerätestimme.", 6000);
         this.engine = "device"; Reader.setPlaying(true); this.devSpeak(i);
       });
   },
-  piperGet(i) {
-    if (i >= Reader.S.length) return null;
-    if (!this.cache.has(i)) { const p = Piper.synth(speakable(Reader.S[i].text, Reader.lang).slice(0, 1500)); p.catch(() => {}); this.cache.set(i, p); }
-    for (const k of this.cache.keys()) if (k < i - 1) this.cache.delete(k);
-    return this.cache.get(i);
+  /* Weiterlesen bei gesperrtem Bildschirm: Statt Satz für Satz spielt Thorsten zusammenhängende Abschnitte (ca. 1–2 Minuten)
+     als ein Audiostück. So entsteht beim Sperren keine Lücke, in der das Handy die Wiedergabe beenden würde.
+     Zwei Abschnitte werden im Voraus berechnet; der Textmarker folgt über die Abspielzeit. */
+  async piperRun(i, tok) {
+    const S = Reader.S; let next = i, n = 0;
+    // Abschnitte wachsen: der nächste ist fertig gerechnet, bevor der aktuelle zu Ende ist (keine Lücke beim Sperren)
+    const SIZES = [160, 400, 900, 1600];
+    const range = () => { const from = next; if (from >= S.length) return null; let to = from, chars = 0;
+      const limit = SIZES[Math.min(n++, SIZES.length - 1)];
+      while (to < S.length && (to === from || chars + S[to].text.length <= limit)) { chars += S[to].text.length; to++; }
+      next = to; return [from, to]; };
+    const queue = []; const more = () => { const r = range(); if (!r) return; const prev = queue[queue.length - 1];
+      const p = (prev ? prev.catch(() => {}).then(() => this.buildChunk(r[0], r[1], tok)) : this.buildChunk(r[0], r[1], tok)); p.catch(() => {}); queue.push(p); };
+    more(); more(); // den zweiten Abschnitt direkt hinter dem ersten rechnen
+    while (queue.length) {
+      let ch; try { ch = await queue.shift(); } catch (e) { console.error(e); ch = null; }
+      if (tok !== this.tok || !this.active) { if (ch) URL.revokeObjectURL(ch.url); return; }
+      while (queue.length < 2 && next < S.length) more(); // vorausrechnen, während dieser Abschnitt läuft
+      if (!ch) continue;
+      const ok = await this.playChunk(ch, tok);
+      URL.revokeObjectURL(ch.url);
+      if (!ok) return;
+    }
+    if (tok === this.tok && this.active) { this.active = false; Media.state(false); Reader.onEnd("completed"); }
   },
-  async piperPlay(i, tok) {
-    if (!this.active || tok !== this.tok) return;
-    if (i >= Reader.S.length) { this.active = false; Reader.onEnd("completed"); return; }
-    this.devIdx = i; Reader.onSentence(i);
-    if (!Reader.S[i].text.trim()) { this.piperPlay(i + 1, tok); return; }
-    const cur = this.piperGet(i); this.piperGet(i + 1); this.piperGet(i + 2); // nächste Sätze schon vorbereiten
-    let blob; try { blob = await cur; } catch (e) { console.error(e); this.piperPlay(i + 1, tok); return; }
-    if (!this.active || tok !== this.tok) return;
-    const a = this.audio();
-    if (this.url) URL.revokeObjectURL(this.url); this.url = URL.createObjectURL(blob);
-    a.src = this.url; a.defaultPlaybackRate = Settings.rate; a.playbackRate = Settings.rate; a.preservesPitch = true;
-    a.onended = () => { if (tok === this.tok && this.active && !this.paused) this.piperPlay(i + 1, tok); };
-    a.onerror = () => { if (tok === this.tok && this.active && a.src === this.url) this.piperPlay(i + 1, tok); };
-    try { await a.play(); }
-    catch (e) { if (tok === this.tok && this.active) { this.active = false; Reader.onEnd("interrupted"); } }
+  async buildChunk(from, to, tok) {
+    const parts = [], starts = []; let rate = 22050, total = 0;
+    for (let k = from; k < to; k++) {
+      if (tok !== this.tok) throw { code: "stopped" };
+      const text = speakable(Reader.S[k].text, Reader.lang).slice(0, 1500);
+      if (!text.trim()) continue;
+      const w = wavInfo(await (await Piper.synth(text)).arrayBuffer()); rate = w.rate;
+      starts.push({ i: k, t: total / rate }); parts.push(w.pcm); total += w.pcm.length;
+      const gap = new Int16Array(Math.round(rate * 0.16)); parts.push(gap); total += gap.length; // kurze Pause zwischen Sätzen
+    }
+    if (!starts.length) return null;
+    return { from, to, starts, url: URL.createObjectURL(makeWav(parts, total, rate)) };
+  },
+  playChunk(ch, tok) {
+    return new Promise((resolve) => {
+      if (tok !== this.tok || !this.active) { resolve(false); return; }
+      const a = this.audio(); this.chunk = ch; this.chunkDone = resolve; this.url = ch.url;
+      const sync = () => { if (tok !== this.tok) return; let cur = ch.starts[0].i; for (const s of ch.starts) { if (s.t <= a.currentTime + 0.05) cur = s.i; else break; } if (cur !== this.devIdx) { this.devIdx = cur; Reader.onSentence(cur); } };
+      a.onended = () => { if (tok === this.tok) { this.chunkDone = null; resolve(true); } };
+      a.onerror = () => { if (tok === this.tok) { this.chunkDone = null; resolve(true); } };
+      a.ontimeupdate = sync;
+      a.src = ch.url; a.defaultPlaybackRate = Settings.rate; a.playbackRate = Settings.rate; a.preservesPitch = true;
+      this.devIdx = ch.starts[0].i; Reader.onSentence(this.devIdx);
+      if (this.paused) return; // pausiert während der Berechnung: beim Weiter abspielen
+      a.play().then(() => Media.state(true)).catch(() => { if (tok === this.tok && this.active) { this.active = false; this.chunkDone = null; resolve(false); Reader.onEnd("interrupted"); } });
+    });
   },
   pause() {
     if (!this.active) return;
     if (this.engine === "claude") { this.paused = true; this.tts.pause().catch(() => {}); }
-    else if (this.engine === "piper") { this.paused = true; this.audioEl?.pause(); }
+    else if (this.engine === "piper") { this.paused = true; this.audioEl?.pause(); Media.state(false); }
     else { this.active = false; window.speechSynthesis?.cancel(); }
   },
   canResume() {
-    if (this.engine === "piper") return this.active && this.paused && !!this.audioEl?.src && this.audioEl.src === this.url && this.devIdx === Reader.idx;
+    if (this.engine === "piper") return this.active && this.paused && !!this.chunk && this.audioEl?.src === this.chunk.url && Reader.idx >= this.chunk.from && Reader.idx < this.chunk.to && this.devIdx === Reader.idx;
     return this.engine === "claude" && this.active && this.paused && this.cState === "paused";
   },
   resume() {
     this.paused = false;
-    if (this.engine === "piper") { this.audioEl.playbackRate = Settings.rate; this.audioEl.play().catch(() => { this.active = false; this.start(Reader.idx); }); return; }
+    if (this.engine === "piper") { this.audioEl.playbackRate = Settings.rate; this.audioEl.play().then(() => Media.state(true)).catch(() => { this.active = false; this.start(Reader.idx); }); return; }
     this.tts.resume().catch(() => { this.active = false; this.start(Reader.idx); });
   },
   stop() {
     const wasClaude = this.engine === "claude" && this.active; this.active = false; this.paused = false; this.tok = (this.tok || 0) + 1;
     if (wasClaude) this.tts.stop().catch(() => {});
     this.audioEl?.pause();
+    if (this.chunkDone) { const d = this.chunkDone; this.chunkDone = null; d(false); } // laufenden Abschnitt beenden
+    this.chunk = null;
     window.speechSynthesis?.cancel();
   },
   setRate(r) {
@@ -2067,6 +2151,7 @@ const Reader = {
     $("#rTitle").textContent = meta.title; $("#text").lang = this.lang;
     this.render(); this.renderNotes(); this.setCursor(this.idx, true);
     if (id !== "__sample") Store.patchDoc(id, { opened: Date.now() });
+    Media.meta(meta);
     location.hash = "lesen";
   },
   close() {
@@ -2134,7 +2219,7 @@ const Reader = {
     if (on && Speech.engine === "piper") { if (Piper.readyVoice === Settings.piperVoice) $("#pStatus").textContent = `Natürliche Stimme · ${PIPER_VOICES.find((v) => v[0] === Settings.piperVoice)?.[1] || ""}`; }
     else if (on) $("#pStatus").textContent = Speech.engine === "claude" ? `Claude-Stimme · ${CLAUDE_VOICES.find((v) => v[0] === Settings.voice)?.[1] || ""}`
       : Speech.tts && Settings.engine === "claude" ? `Gerätestimme · ${fmtRate(Settings.rate)} (die Claude-Stimme geht bis 1,5×)` : "Gerätestimme";
-    Wake.set(on && Settings.wake);
+    Wake.set(on && Settings.wake); Media.state(on);
   },
   play() {
     if (!this.S.length) return;
@@ -2648,7 +2733,7 @@ function renderSettings() {
   if (Speech.tts) CLAUDE_VOICES.forEach(([v, t]) => opt("voice", "claude:" + v, "Claude-Stimme · " + t, "Sehr natürlich, kostenlos mit deinem Claude-Konto", Settings.engine === "claude" && Settings.voice === v));
   const lang = Reader.meta ? Reader.lang : "de";
   if (Piper.supported() && lang === "de") PIPER_VOICES.forEach(([id, name, g]) => opt("voice", "piper:" + id, "Natürliche Stimme · " + name,
-    `${g}${id === PIPER_VOICES_DEFAULT ? " · empfohlen" : ""} · klingt auf jedem Gerät gleich ·${LS.get("piper:" + id, false) ? "geladen, funktioniert offline" : "einmaliger Download ca. 60 MB"}`, Settings.engine === "piper" && Settings.piperVoice === id));
+    `${g}${id === PIPER_VOICES_DEFAULT ? " · empfohlen" : ""} · liest auch bei gesperrtem Bildschirm · ${LS.get("piper:" + id, false) ? "geladen, funktioniert offline" : "einmaliger Download ca. 60 MB"}`, Settings.engine === "piper" && Settings.piperVoice === id));
   const all = Speech.deviceVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
   const sel = Speech.pickDeviceVoice(lang);
   const devSel = Settings.engine === "device" || (Settings.engine === "claude" && !Speech.tts) || (Settings.engine === "piper" && (lang !== "de" || !Piper.supported()));
@@ -3428,6 +3513,76 @@ $("#btnRMenu").onclick = (e) => Menu.open($("#rMenu"), $("#btnRMenu"), e.detail 
 $("#mToc").onclick = () => Toc.open();
 $("#mEditDoc").onclick = () => { const d = Reader.meta && Store.docs.get(Reader.meta.id); if (d && d.id !== "__sample") openEdit(d); };
 
+/* ================= Als Audiodatei speichern (MP3, Thorsten) ================= */
+const AudioExport = {
+  CPS: 18, // gesprochene Zeichen pro Sekunde bei 1× (gemessen an Thorsten)
+  range(kind) {
+    const S = Reader.S, i = Reader.idx;
+    if (kind === "all") return [0, S.length];
+    if (kind === "rest") return [i, S.length];
+    // Abschnitt: von der Überschrift vor der Lesestelle bis vor die nächste Überschrift
+    const blocks = Reader.content.blocks, bi = S[i]?.b ?? 0; let a = bi; while (a > 0 && blocks[a].t !== "h") a--; let b = bi + 1; while (b < blocks.length && blocks[b].t !== "h") b++;
+    const first = S.findIndex((s) => s.b >= a), last = S.findIndex((s) => s.b >= b);
+    return [Math.max(0, first), last < 0 ? S.length : last];
+  },
+  mins([a, b]) { const c = Reader.S.slice(a, b).reduce((n, s) => n + s.text.length, 0); return Math.max(1, Math.round(c / this.CPS / 60)); },
+  open() {
+    if (!Reader.meta) return;
+    const set = (id, t, kind) => { $(id).replaceChildren(document.createTextNode(t + " "), el("small", null, `ca. ${this.mins(this.range(kind))} Min.`)); };
+    set("#audSec", "Aktueller Abschnitt", "section"); set("#audRest", "Ab hier bis zum Ende", "rest"); set("#audAll", "Ganzer Text", "all");
+    // ohne Überschriften ist „Abschnitt“ der ganze Text: dann nicht doppelt anbieten
+    const sec = this.range("section"), noSec = sec[0] === 0 && sec[1] === Reader.S.length;
+    $("#audSec").closest("label").hidden = noSec;
+    document.querySelector(`input[name="audS"][value="${noSec ? "rest" : "section"}"]`).checked = true;
+    $("#audProgress").hidden = true; $("#audGo").hidden = false; $("#audGo").disabled = false; $("#audCancel").textContent = "Abbrechen";
+    open("#dlgAudio");
+  },
+  async lame() {
+    if (window.lamejs) return;
+    await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"; s.onload = res; s.onerror = () => rej(new Error("Der MP3-Baustein konnte nicht geladen werden. Bist du online?")); document.head.append(s); });
+  },
+  async run() {
+    const kind = document.querySelector('input[name="audS"]:checked').value, [a, b] = this.range(kind), S = Reader.S, meta = Reader.meta;
+    this.busy = true; this.stop = false; Reader.pause();
+    $("#audGo").hidden = true; $("#audProgress").hidden = false; $("#audBar").style.width = "0%";
+    const status = (t) => ($("#audStatus").textContent = t);
+    try {
+      status("Wird vorbereitet …"); await this.lame();
+      const voice = Settings.engine === "piper" ? Settings.piperVoice || PIPER_VOICES_DEFAULT : PIPER_VOICES_DEFAULT;
+      await Piper.load(voice, (l, t) => t && status(`Stimme wird geladen … ${Math.round((l * 100) / t)} %`));
+      let enc = null, rate = 22050; const out = [], t0 = Date.now();
+      const push = (pcm) => { for (let k = 0; k < pcm.length; k += 1152) { const m = enc.encodeBuffer(pcm.subarray(k, k + 1152)); if (m.length) out.push(new Uint8Array(m)); } };
+      for (let k = a; k < b; k++) {
+        if (this.stop) throw { code: "aborted" };
+        const text = speakable(S[k].text, Reader.lang).slice(0, 1500); if (!text.trim()) continue;
+        const w = wavInfo(await (await Piper.synth(text)).arrayBuffer());
+        if (!enc) { rate = w.rate; enc = new lamejs.Mp3Encoder(1, rate, 64); }
+        push(w.pcm); push(new Int16Array(Math.round(rate * 0.16)));
+        const done = (k - a + 1) / (b - a), left = Math.round(((Date.now() - t0) / done - (Date.now() - t0)) / 1000);
+        $("#audBar").style.width = Math.round(done * 100) + "%";
+        status(`Satz ${k - a + 1} von ${b - a}` + (k - a > 3 ? ` · noch ca. ${left > 90 ? Math.round(left / 60) + " Min." : left + " Sek."}` : ""));
+      }
+      if (!enc) throw new Error("In diesem Bereich gibt es keinen Text.");
+      const end = enc.flush(); if (end.length) out.push(new Uint8Array(end));
+      const blob = new Blob(out, { type: "audio/mpeg" });
+      const where = kind === "all" ? "" : ` – ab ${Reader.meta.pageWord === "Folie" ? "Folie" : "S."} ${S[a]?.p ?? a + 1}`;
+      const name = (meta.title + where).replace(/[\\/:*?"<>|]+/g, " ").slice(0, 90) + ".mp3";
+      status("Wird gespeichert …");
+      const r = await saveFile(name, blob);
+      if (r === "saved") { status(`Fertig: ${(blob.size / 1048576).toFixed(1)} MB. Du findest die Datei in deinen Downloads (iPhone: Dateien-App › Downloads).`); toast("Audiodatei gespeichert."); }
+      else status(r === "declined" ? "Speichern abgebrochen." : "Speichern ist hier leider nicht möglich.");
+    } catch (e) {
+      console.error(e); status(e?.code === "aborted" ? "Abgebrochen." : e?.message || "Das hat nicht geklappt.");
+      $("#audGo").hidden = false;
+    } finally { this.busy = false; $("#audCancel").textContent = "Schließen"; }
+  },
+};
+$("#mAudio").onclick = () => AudioExport.open();
+$("#audGo").onclick = () => AudioExport.run();
+$("#audCancel").onclick = () => { if (AudioExport.busy) AudioExport.stop = true; else close("#dlgAudio"); };
+$("#audClose").onclick = () => $("#audCancel").click();
+document.body.classList.toggle("piper", Piper.supported());
+
 /* Tempo-Menü im Player */
 const RATES = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
 function renderRateMenu() {
@@ -3467,7 +3622,7 @@ $("#importForm").addEventListener("submit", (e) => { e.preventDefault(); if (!Im
 Store.on(() => { if (Reader.meta) { if (Reader.notesRev !== Store.notesRev && !$("#side").hidden) { Reader.renderNotes(); Reader.markNotes(); } } else renderLibrary(); });
 
 /* Start */
-initWeb();
+initWeb(); Media.setup();
 updateRate();
 renderLibrary();
 (async () => {
