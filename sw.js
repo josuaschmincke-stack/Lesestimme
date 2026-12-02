@@ -2,7 +2,7 @@
    App-Dateien: erst aus dem Netz (damit Updates sofort ankommen), sonst aus dem Speicher.
    Bibliotheken und Schriften von CDNs: haben feste Versionen, also aus dem Speicher, wenn vorhanden.
    Bei jeder Änderung an index.html die Versionsnummer hochzählen. */
-const VERSION = "lesestimme-v6";
+const VERSION = "lesestimme-v7";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const CDN = ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
@@ -23,6 +23,8 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
+  // Stimmen (je ca. 60 MB) speichert die App selbst; hier nicht doppelt ablegen
+  if (url.origin === self.location.origin && url.pathname.includes("/voices/")) return;
   if (url.origin === self.location.origin) {
     e.respondWith(
       fetch(req)

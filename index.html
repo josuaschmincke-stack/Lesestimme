@@ -1,8 +1,15 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Lesestimme</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<script>
+/* Schriften: als eigene Webseite aus dem Ordner fonts/ (keine Verbindung zu Google), in Claude von Google Fonts */
+(function () {
+  var web = !(window.claude && typeof window.claude.use === "function") && window.self === window.top;
+  var l = document.createElement("link"); l.rel = "stylesheet";
+  l.href = web ? "fonts/fonts.css" : "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap";
+  document.head.appendChild(l);
+})();
+</script>
 <style>
 /* Layout: Bibliothek als ruhige Spalte; Leser = Lesetext (65ch) + Notizspalte rechts, Player-Leiste unten fixiert. Der Textmarker ist das Leitmotiv.
    Look: angelehnt an die Bildsprache des Studienzentrums (Navy, Hellgrün als Pillen-Buttons, schmale Versal-Überschriften) – ohne Logo, kein offizielles Angebot. */
@@ -1896,7 +1903,33 @@ const Piper = {
     let src = await (await fetch(this.LIB + "piper-tts-web.js")).text();
     src = src.replace(/(["'])\.\/([\w.-]+\.js)\1/g, (m, q, f) => q + this.LIB + f + q).replace(/(["'])onnxruntime-web\/wasm\1/g, (m, q) => q + this.ORT + q);
     const libUrl = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
-    const code = `let session = null, tts = null;
+    // Stimmen von der eigenen Seite laden (voices/…, in Teilen < 25 MB), Hugging Face nur als Ersatz.
+    // Die Adresse bleibt für die Bibliothek gleich, damit schon gespeicherte Stimmen weiter gefunden werden.
+    const local = WEB ? new URL("voices/", location.href).href : "";
+    const code = `const HF = "https://huggingface.co/diffusionstudio/piper-voices/resolve/main/", LOCAL = ${JSON.stringify(local)};
+      const realFetch = self.fetch.bind(self); let manifest = null;
+      self.fetch = async (url, opts) => {
+        const u = String(url && url.url || url);
+        if (LOCAL && u.startsWith(HF)) {
+          try {
+            manifest = manifest || await realFetch(LOCAL + "voices.json").then((r) => (r.ok ? r.json() : {}));
+            const name = u.split("/").pop(), m = manifest[name];
+            if (m) {
+              const partUrl = (k) => LOCAL + name + (m.parts > 1 ? ".part" + k : "");
+              const first = await realFetch(partUrl(0));
+              if (first.ok) {
+                const body = new ReadableStream({ async start(ctrl) {
+                  try { for (let k = 0; k < m.parts; k++) { const r = k ? await realFetch(partUrl(k)) : first; if (!r.ok) throw new Error("Teil fehlt: " + partUrl(k));
+                      const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; ctrl.enqueue(value); } }
+                    ctrl.close(); } catch (e) { ctrl.error(e); } } });
+                return new Response(body, { headers: { "Content-Length": String(m.size), "Content-Type": "application/octet-stream" } });
+              }
+            }
+          } catch (e) { /* eigene Kopie nicht erreichbar: Original verwenden */ }
+        }
+        return realFetch(url, opts);
+      };
+      let session = null, tts = null;
       onmessage = async (e) => {
         const { id, type, voiceId, text } = e.data;
         try {
