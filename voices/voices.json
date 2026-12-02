@@ -1,0 +1,18 @@
+{
+  "de_DE-kerstin-low.onnx": {
+    "parts": 8,
+    "size": 63104526
+  },
+  "de_DE-thorsten-medium.onnx": {
+    "parts": 8,
+    "size": 63201294
+  },
+  "de_DE-kerstin-low.onnx.json": {
+    "parts": 1,
+    "size": 4158
+  },
+  "de_DE-thorsten-medium.onnx.json": {
+    "parts": 1,
+    "size": 4819
+  }
+}
