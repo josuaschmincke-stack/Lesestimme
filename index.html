@@ -263,6 +263,34 @@ body:not(.guest) .guest-only{display:none!important}
   .lib-head .btn svg{width:16px;height:16px}
   .brand h1{font-size:2rem}
 }
+/* Kursplan & Kurse nach Studienjahr */
+.courses.grouped{display:grid;gap:12px;overflow:visible}
+.cgroup{display:grid;gap:6px}
+.cgroup-h{display:flex;align-items:baseline;gap:8px;font-family:var(--font-head);text-transform:uppercase;font-weight:700;letter-spacing:.04em;font-size:.95rem;color:var(--muted)}
+.cgroup-h .now{font-family:var(--font-ui);text-transform:none;letter-spacing:0;font-size:.72rem;font-weight:700;background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:.1em .6em}
+.cgroup.cur .cgroup-h{color:var(--ink)}
+summary.cgroup-h{cursor:pointer;list-style:none;padding:.25em 0;border-bottom:1px solid var(--line)}
+summary.cgroup-h::-webkit-details-marker{display:none}
+summary.cgroup-h::before{content:"›";display:inline-block;width:.9em;transition:transform .15s;font-family:var(--font-ui)}
+details.cgroup[open]>summary.cgroup-h::before{transform:rotate(90deg)}
+.cgroup-h .cnt{margin-left:auto;font-family:var(--font-ui);text-transform:none;letter-spacing:0;font-weight:500;font-size:.78rem}
+details.cgroup[open]>.cgroup-chips{padding-top:6px}
+.cgroup-chips{display:flex;gap:8px;flex-wrap:wrap}
+.ctop{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cchip.plan{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.plan-list{display:grid;gap:14px;max-height:52vh;overflow:auto;padding-right:4px}
+.plan-sec{display:grid;gap:4px}
+.plan-sec>b{font-family:var(--font-head);text-transform:uppercase;letter-spacing:.04em;font-size:.9rem;color:var(--muted)}
+.plan-row{display:flex;align-items:center;gap:10px;padding:.35em .2em;border-bottom:1px solid var(--line)}
+.plan-row label{flex:1;display:flex;gap:8px;align-items:center;min-width:0;cursor:pointer}
+.plan-row select{width:auto;max-width:48%;padding:.35em .5em;font-size:.88rem}
+.plan-row.off label{color:var(--muted)}
+.plan-row.off select{opacity:.45}
+.bat-log{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:34vh;overflow:auto;font-size:.88rem}
+.bat-log li{display:flex;gap:8px;align-items:baseline}
+.bat-log li b{flex:none;width:1.2em;text-align:center}
+.bat-log li span{min-width:0;overflow-wrap:anywhere}
+.bat-log .ok b{color:var(--ok)} .bat-log .err b{color:var(--danger)} .bat-log .skip b{color:var(--muted)}
 /* Inhalt & Suche */
 .toc-list{display:grid;gap:4px;max-height:60vh;overflow:auto;margin:0 -6px;padding:0 6px}
 .toc-item{display:flex;gap:10px;align-items:baseline;text-align:left;border:0;background:transparent;border-radius:10px;padding:.55em .7em;width:100%;font:inherit;color:inherit}
@@ -336,20 +364,27 @@ body:not(.guest) .guest-only{display:none!important}
       <span class="muted web-only">Hierher ziehen oder antippen. Eingescannte Seiten und Fotos liest die App per Texterkennung direkt auf deinem Gerät.</span>
       <div class="formats"><span class="chip">PDF</span><span class="chip">EPUB</span><span class="chip">WORD</span><span class="chip">POWERPOINT</span><span class="chip">FOTOS VON SEITEN</span><span class="chip">TXT / MD / HTML</span></div>
     </div>
-    <span class="btn primary">Datei wählen</span>
+    <span class="row" style="gap:8px">
+      <span class="btn primary">Datei wählen</span>
+      <button type="button" class="btn" id="btnFolder">Ordner wählen</button>
+    </span>
     <input type="file" id="fileIn" hidden multiple accept=".pdf,.epub,.docx,.pptx,.txt,.md,.markdown,.html,.htm,image/*">
   </label>
+  <input type="file" id="folderIn" hidden multiple webkitdirectory>
 
   <section style="display:grid;gap:12px" aria-label="Kurse und Texte">
     <nav class="courses" id="courses" aria-label="Kurse"></nav>
     <div class="inline-form" id="courseForm" hidden>
       <input type="text" id="courseName" placeholder="Kursname, z. B. Bachelorarbeit" maxlength="80">
+      <select id="courseNewYear" aria-label="Studienjahr" style="width:auto"></select>
       <button class="btn primary" id="courseSave">Speichern</button>
       <button class="btn ghost" id="courseCancel">Abbrechen</button>
     </div>
     <div class="sec-head">
       <h2 id="docsLabel">Alle Texte</h2>
       <div class="row" id="courseTools" hidden>
+        <select id="courseYear" aria-label="Studienjahr dieses Kurses" style="width:auto"></select>
+        <button class="btn" id="courseFolder">Ordner laden</button>
         <button class="btn ghost" id="courseRename">Umbenennen</button>
         <button class="btn ghost danger" id="courseDelete">Kurs löschen</button>
       </div>
@@ -498,6 +533,13 @@ body:not(.guest) .guest-only{display:none!important}
     <label class="field"><span class="label">Tempo <span id="rateVal"></span></span><input type="range" id="rateRange" min="0.7" max="2" step="0.05"></label>
     <p class="muted small" id="rateHint" style="margin:-6px 0 0" hidden>Bis 1,5× liest die Claude-Stimme, schneller (bis 2×) übernimmt automatisch die Gerätestimme.</p>
     <label class="field"><span class="label">Schriftgröße</span><input type="range" id="fontRange" min="0.95" max="1.6" step="0.05"></label>
+    <div class="field"><span class="label">Darstellung</span>
+      <div class="seg" id="themeSeg">
+        <label><input type="radio" name="theme" value="auto">Automatisch</label>
+        <label><input type="radio" name="theme" value="light">Hell</label>
+        <label><input type="radio" name="theme" value="dark">Dunkel</label>
+      </div>
+    </div>
     <label class="row" style="gap:8px"><input type="checkbox" id="optResume"> Nach dem Speichern einer Notiz automatisch weiterlesen</label>
     <label class="row" style="gap:8px"><input type="checkbox" id="optWake"> Bildschirm beim Vorlesen anlassen</label>
     <div id="docLangRow" class="field" hidden><span class="label">Sprache dieses Textes</span>
@@ -622,6 +664,34 @@ body:not(.guest) .guest-only{display:none!important}
   </div>
 </div>
 
+<!-- IGW-Kursplan -->
+<div class="scrim" id="dlgPlan" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h2>Mein Kursplan</h2><button type="button" class="icon-btn" data-close aria-label="Schließen">✕</button></div>
+    <p class="muted small" style="margin:0">Kurse am IGW-Studienzentrum Hamburg, Planung 2024/25 bis 2029/30. Wähle dein erstes Studienjahr. Die App ordnet dann jeden Kurs dem Jahr zu, in dem er für dich zum ersten Mal angeboten wird. Das Jahr kannst du pro Kurs ändern. Kurse, die du nicht belegst, wählst du ab.</p>
+    <label class="field"><span class="label">Mein Studienbeginn (Jahr 1)</span><select id="planStart"></select></label>
+    <div class="plan-list" id="planList"></div>
+    <div class="row" style="justify-content:space-between">
+      <span class="muted small" id="planCount"></span>
+      <div class="row"><button type="button" class="btn ghost" data-close>Abbrechen</button><button type="button" class="btn primary" id="planSave">Übernehmen</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Ordner importieren -->
+<div class="scrim" id="dlgBatch" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h2>Ordner importieren</h2><button type="button" class="icon-btn" id="batClose" aria-label="Schließen">✕</button></div>
+    <p style="margin:0" id="batFound"></p>
+    <label class="field"><span class="label">In diesen Kurs</span><select id="batCourse"></select></label>
+    <label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" id="batOcr" style="margin-top:4px"> <span id="batOcrLbl">Eingescannte PDFs per Texterkennung lesen</span></label>
+    <p class="muted small" style="margin:0">Titel, Autor:in und Jahr übernimmt die App aus der Datei bzw. dem Dateinamen. Ort und Verlag ergänzt du später unter „Angaben“. Dateien, die schon in diesem Kurs liegen, werden übersprungen.</p>
+    <div class="progress" id="batProgress" hidden><div class="bar"><i id="batBar" style="width:0%"></i></div><div class="muted small" id="batStatus"></div></div>
+    <ul class="bat-log" id="batLog"></ul>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="batCancel">Abbrechen</button><button type="button" class="btn primary" id="batGo">Importieren</button></div>
+  </div>
+</div>
+
 <!-- Inhalt & Suche -->
 <div class="scrim" id="dlgToc" hidden>
   <div class="sheet">
@@ -727,7 +797,7 @@ async function saveFile(name, blob) {
 function open(id) { $(id).hidden = false; }
 function close(id) { $(id).hidden = true; }
 document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => { const s = b.closest(".scrim"); if (s.id === "dlgImport" && Importer.busy) { Importer.cancel(); return; } s.hidden = true; }));
-document.querySelectorAll(".scrim").forEach((s) => s.addEventListener("click", (e) => { if (e.target === s && s.id !== "dlgNote" && !(s.id === "dlgImport" && Importer.busy)) s.hidden = true; }));
+document.querySelectorAll(".scrim").forEach((s) => s.addEventListener("click", (e) => { if (e.target === s && s.id !== "dlgNote" && !(s.id === "dlgImport" && Importer.busy) && !(s.id === "dlgBatch" && Batch.running)) s.hidden = true; }));
 
 /* IndexedDB-Mini-Store (Cache + lokaler Modus) */
 const IDB = {
@@ -1078,8 +1148,8 @@ const Importer = {
     $("#impAuthor").value = ""; $("#impYear").value = "";
     fillCourseSelect($("#impCourse"), Library.course); fillTypeSelect($("#impType"), this.kind === "epub" ? "ebook" : this.kind === "pptx" ? "skript" : "buch");
     $("#impPdf").hidden = true; $("#impProgress").hidden = true; $("#impGo").disabled = false; $("#impStatus").textContent = "";
-    this.okScan = null; $("#impGo").textContent = "Importieren";
-    open("#dlgImport");
+    this.okScan = null; $("#impGo").textContent = "Importieren"; this.pickFailed = false;
+    if (!this.batchMode) open("#dlgImport");
     try {
       if (this.kind === "pdf") {
         if (!window.pdfjsLib) throw new Error("PDF-Bibliothek nicht geladen");
@@ -1105,7 +1175,7 @@ const Importer = {
         const t = opf.getElementsByTagName("dc:title")[0]?.textContent, a = opf.getElementsByTagName("dc:creator")[0]?.textContent, d = opf.getElementsByTagName("dc:date")[0]?.textContent;
         if (t) $("#impTitle").value = t.trim(); if (a) $("#impAuthor").value = a.trim(); if (d) $("#impYear").value = (d.match(/\d{4}/) || [""])[0];
       }
-    } catch (e) { console.error(e); $("#impStatus").textContent = "Die Datei konnte nicht gelesen werden. Ist sie beschädigt oder passwortgeschützt?"; $("#impProgress").hidden = false; $("#impGo").disabled = true; }
+    } catch (e) { console.error(e); this.pickFailed = true; $("#impStatus").textContent = "Die Datei konnte nicht gelesen werden. Ist sie beschädigt oder passwortgeschützt?"; $("#impProgress").hidden = false; $("#impGo").disabled = true; }
   },
   progress(frac, msg) { $("#impBar").style.width = Math.round(frac * 100) + "%"; $("#impStatus").textContent = msg; },
   async run() {
@@ -1132,13 +1202,18 @@ const Importer = {
       const meta = { id: uid8(), title: $("#impTitle").value.trim() || "Ohne Titel", author: $("#impAuthor").value.trim(), year: $("#impYear").value.trim(),
         kind: k, lang: content.lang, n, pageWord: content.pageWord || "S.", pos: 0, created: Date.now(), opened: Date.now(),
         course: $("#impCourse").value, type: $("#impType").value };
+      if (k !== "img") { meta.file = this.file.name; meta.size = this.file.size; } // für den Ordner-Import: schon vorhanden?
       if (k === "epub" && content.blocks.some((b) => b.p != null)) meta.type = meta.type === "ebook" ? "buch" : meta.type; // EPUB mit Druckseiten wie Buch zitieren
       await Store.addDoc(meta, content);
       if (this.ocrUsed) Store.logAi("ocr", meta.id, this.ocrUsed + " Seiten");
+      if (this.batchMode) return { ok: true, meta, warn };
       close("#dlgImport");
       toast(warn.length ? warn.join(" ") : "Hinzugefügt: " + meta.title, warn.length ? 7000 : 3200);
       Reader.open(meta.id);
+      return { ok: true, meta, warn };
     } catch (e) {
+      if (e?.code === "scanned_skip") return { ok: false, skipped: true, n: e.n };
+      if (this.batchMode) { console.error(e); return { ok: false, error: e?.code === "aborted" ? "abgebrochen" : e?.message || "Import fehlgeschlagen", aborted: e?.code === "aborted" }; }
       if (e?.code === "confirm") {
         this.progress(0, `${e.n} Seiten brauchen die KI-Texterkennung, das sind bis zu ${e.n} Anfragen an dein Claude-Kontingent. Leere Seiten werden übersprungen. Tipp: Grenze oben die Seiten ein oder tippe auf „Trotzdem importieren“.`);
         $("#impGo").textContent = "Trotzdem importieren"; $("#impGo").disabled = false;
@@ -1151,6 +1226,7 @@ const Importer = {
   },
   /* Vor großen Scans einmal nachfragen; dieselbe Auswahl gilt danach als bestätigt */
   confirmScan(n, key) {
+    if (this.batchMode) { if (n && !this.batchOcr) throw { code: "scanned_skip", n }; return; } // Ordner-Import: vorher im Dialog entschieden
     if (!this.aiOcr || n < OCR_CONFIRM_FROM || this.okScan === key) return;
     this.okScan = key; throw { code: "confirm", n };
   },
@@ -1556,6 +1632,26 @@ const PIPER_VOICES_DEFAULT = "de_DE-thorsten-medium";
 const Settings = Object.assign({ engine: "claude", voice: "buttery", deviceVoice: "", piperVoice: PIPER_VOICES_DEFAULT, rate: 1, font: 1.18, resume: true, wake: true }, LS.get("settings", {}));
 function saveSettings() { LS.set("settings", Settings); }
 document.documentElement.style.setProperty("--read-size", Settings.font + "rem");
+/* Darstellung: Automatisch (folgt System bzw. Claude), Hell oder Dunkel. Hält die Wahl fest, auch wenn die Umgebung das Thema umstellt. */
+const Theme = {
+  forced: false, prev: null,
+  apply() {
+    const t = Settings.theme || "auto", root = document.documentElement;
+    if (t === "auto") {
+      if (this.forced) { this.forced = false; if (this.prev == null) root.removeAttribute("data-theme"); else root.setAttribute("data-theme", this.prev); }
+      return;
+    }
+    if (!this.forced) this.prev = root.getAttribute("data-theme");
+    this.forced = true;
+    if (root.getAttribute("data-theme") !== t) root.setAttribute("data-theme", t);
+  },
+};
+// Stellt die Umgebung (z. B. Claude) das Thema um, merken wir uns ihren Wert und behalten die eigene Wahl
+new MutationObserver(() => {
+  const v = document.documentElement.getAttribute("data-theme");
+  if (Theme.forced && v !== Settings.theme) { Theme.prev = v; Theme.apply(); }
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+Theme.apply();
 
 /* ================= Stimmen ================= */
 /* Abkürzungen nur fürs Vorlesen ausschreiben (deutsche Texte). Angezeigter Text und Zitate bleiben unverändert. */
@@ -2399,6 +2495,7 @@ function renderSettings() {
   $("#rateRange").max = 2; $("#rateRange").value = Settings.rate; $("#rateVal").textContent = fmtRate(Settings.rate);
   $("#rateHint").hidden = !(Speech.tts && Settings.engine === "claude");
   $("#fontRange").value = Settings.font; $("#optResume").checked = Settings.resume; $("#optWake").checked = Settings.wake;
+  document.querySelectorAll('#themeSeg input').forEach((i) => (i.checked = i.value === (Settings.theme || "auto")));
   $("#docLangRow").hidden = !Reader.meta; if (Reader.meta) $("#docLang").value = Reader.lang;
   const lb = LS.get("lastBackup", 0);
   $("#backupLast").textContent = lb ? "Letzte Sicherung: " + new Date(lb).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : "Noch keine Sicherung gespeichert.";
@@ -2414,6 +2511,7 @@ $("#rateRange").onchange = (e) => setRateTo(+e.target.value);
 $("#fontRange").oninput = (e) => { Settings.font = +e.target.value; document.documentElement.style.setProperty("--read-size", Settings.font + "rem"); saveSettings(); };
 $("#optResume").onchange = (e) => { Settings.resume = e.target.checked; saveSettings(); };
 $("#optWake").onchange = (e) => { Settings.wake = e.target.checked; saveSettings(); };
+document.querySelectorAll('#themeSeg input').forEach((i) => (i.onchange = () => { Settings.theme = i.value; saveSettings(); Theme.apply(); }));
 $("#docLang").onchange = (e) => { Reader.lang = e.target.value; $("#text").lang = Reader.lang; if (Reader.meta.id !== "__sample") Store.patchDoc(Reader.meta.id, { lang: Reader.lang }); renderSettings(); };
 
 /* ================= Bibliothek ================= */
@@ -2424,40 +2522,152 @@ const SAMPLE = buildContent([
   { t: "p", text: "Notizen sind dann am wertvollsten, wenn sie in eigenen Worten formuliert sind. Ein wörtliches Zitat belegt, was der Autor sagt; die eigene Notiz zeigt, was du daraus machst. Beides zusammen ist später die Grundlage für Hausarbeiten, Referate und die Prüfungsvorbereitung.", p: "2" },
   { t: "p", text: "Probiere es aus: Tippe auf einen beliebigen Satz, um von dort vorzulesen, oder füge oben in der Bibliothek dein erstes eigenes PDF hinzu.", p: "2" },
 ]);
+/* ================= IGW-Kursplan (Studienzentrum Hamburg, Planung 24/25–29/30) =================
+   Vorlage: Je Kurs Schlüssel, Name, Angebot je Studienjahr (6 Zeichen, 1 = wird angeboten). wp = Wahlpflicht (standardmäßig abgewählt).
+   Übernommene Kurse sind normale Kurse: umbenennen, löschen, Jahr ändern, eigene dazu. */
+const STUDY_YEARS = ["24/25", "25/26", "26/27", "27/28", "28/29", "29/30"];
+const IGW_PLAN = [
+  { sec: "Grundstudium · jedes Jahr (virtuell)", items: [["lernphil", "IGW-Lernphilosophie", "111111"]] },
+  { sec: "Aufbaustudium · jedes Jahr (virtuell)", from: 2, items: [["quanti", "Quantitativ-empirisches Forschen", "111111"], ["quali", "Qualitativ-empirisches Forschen", "011111"], ["aa1", "Abschlussarbeit I", "111111"], ["aa2", "Abschlussarbeit II", "111111", 3]] },
+  { sec: "Wahlpflicht · jedes Jahr (virtuell)", wp: true, items: [["gr1", "Griechisch I", "101010"], ["gr2", "Griechisch II", "010101"], ["hebr", "Hebräisch", "111111"], ["gemkon", "Gemeinde und Kontext", "111111"], ["gb20", "Gemeindebau 2.0", "111111"]] },
+  { sec: "Grundstudium · alle vier Jahre (STC HH)", items: [["mission", "Missionale Theologie", "001000"], ["weltat", "Die Welt des Alten Testaments", "000100"], ["weltnt", "Die Welt des Neuen Testaments", "010001"], ["bta1", "Biblische Texte auslegen I", "010001"], ["einftheo", "Einführung Theologie", "100010"], ["gemeindebau", "Gemeindebau", "010001"], ["kirchewandel", "Kirche im Wandel der Zeit", "000100"], ["ethik", "Ethisch entscheiden und handeln", "100010"], ["leitung", "Mein Leitungsstil", "100010"]] },
+  { sec: "Aufbaustudium · alle vier Jahre (STC HH)", from: 2, items: [["grundfragen", "Grundfragen des christlichen Glaubens", "001000"], ["bta2", "Biblische Texte auslegen II", "000100"], ["komm", "Herausfordernde Kommunikationssituationen meistern", "000100"], ["projekt", "Projektmanagement", "010001"]] },
+  { sec: "Blockwochen · alle zwei Jahre (individuell)", items: [["lifebal", "Meine Life Balance", "111010"], ["persoenl", "Meine Persönlichkeit", "010101"], ["bezieh", "Meine Beziehungen", "111101"], ["zukunft", "Meine Schritte in die Zukunft", "111010"], ["wirkkomm", "Wirkungsvoll kommunizieren", "001101"], ["nachfolge", "Begeisternde Nachfolge leben", "100101"], ["seels1", "Menschen begleiten – Einführung Seelsorge", "001010"], ["spirit", "Schätze der christlichen Spiritualität", "001010"]] },
+  { sec: "Wahlpflicht · regelmäßig (STC HH)", wp: true, items: [["atsem", "AT-Seminar", "010101"], ["ntsem", "NT-Seminar", "001010"], ["predigen", "Inspiriert predigen", "010001"], ["gruppen", "Gruppenprozesse gestalten", "000000"], ["seels2", "Menschen unterstützen – Aufbaumodul Seelsorge", "100010"], ["weltrel", "Weltreligionen und Ideologien", "100010"]] },
+];
+const yearLong = (y) => "20" + y.slice(0, 2) + "/" + y.slice(3);
+function currentStudyYear() { const d = new Date(), y = d.getFullYear() % 100, a = d.getMonth() >= 7 ? y : y - 1; return String(a).padStart(2, "0") + "/" + String(a + 1).padStart(2, "0"); }
+const Plan = {
+  meta() { return Store.courses.get("__plan") || null; },
+  start() { return this.meta()?.start || ""; },
+  // "Jahr 2 · 2025/26" relativ zum Studienbeginn
+  label(y) { const s = STUDY_YEARS.indexOf(this.start()), i = STUDY_YEARS.indexOf(y); return (s >= 0 && i >= s ? `Jahr ${i - s + 1} · ` : "") + yearLong(y); },
+  yearsFrom(start) { const s = Math.max(0, STUDY_YEARS.indexOf(start)); return STUDY_YEARS.slice(s); },
+  // erstes Angebot ab Studienbeginn + Mindestjahr (Aufbaustudium ab Jahr 3, Abschlussarbeit II ab Jahr 4); sonst frühestes ab Beginn
+  firstOffer(offer, start, from = 0) { const s = Math.max(0, STUDY_YEARS.indexOf(start)); for (const lo of [s + from, s]) for (let i = lo; i < 6; i++) if (offer[i] === "1") return STUDY_YEARS[i]; return ""; },
+  open() {
+    const sel = $("#planStart"); sel.replaceChildren();
+    for (const y of STUDY_YEARS) { const o = el("option", null, yearLong(y)); o.value = y; sel.append(o); }
+    sel.value = this.start() || (STUDY_YEARS.includes(currentStudyYear()) ? currentStudyYear() : STUDY_YEARS[0]);
+    this.rows = new Map();
+    const byKey = new Map([...Store.courses.values()].filter((c) => c.igw).map((c) => [c.igw, c]));
+    for (const s of IGW_PLAN) for (const [key] of s.items) { const c = byKey.get(key); this.rows.set(key, { on: c ? true : this.start() ? false : !s.wp, year: c?.year || "", touched: !!c }); }
+    this.render(); open("#dlgPlan");
+  },
+  render() {
+    const start = $("#planStart").value, years = this.yearsFrom(start), list = $("#planList"); list.replaceChildren();
+    for (const s of IGW_PLAN) {
+      const box = el("div", "plan-sec"); box.append(el("b", null, s.sec));
+      for (const [key, name, offer, from] of s.items) {
+        const r = this.rows.get(key);
+        if (!r.touched || (r.year && !years.includes(r.year))) r.year = this.firstOffer(offer, start, from ?? s.from ?? 0);
+        const shown = [...Store.courses.values()].find((c) => c.igw === key)?.name || name; // eigener Name, falls umbenannt
+        const row = el("div", "plan-row" + (r.on ? "" : " off"));
+        const lab = el("label"); const cb = el("input"); cb.type = "checkbox"; cb.checked = r.on;
+        cb.onchange = () => { r.on = cb.checked; r.touched = true; row.classList.toggle("off", !r.on); this.count(); };
+        lab.append(cb, el("span", null, shown));
+        const ys = el("select"); ys.setAttribute("aria-label", "Studienjahr für " + shown);
+        const none = el("option", null, "Jahr offen"); none.value = ""; ys.append(none);
+        const si = STUDY_YEARS.indexOf(start);
+        years.forEach((y) => { const i = STUDY_YEARS.indexOf(y); const o = el("option", null, `Jahr ${i - si + 1} · ${yearLong(y)}${offer[i] === "1" ? "" : " (nicht angeboten)"}`); o.value = y; ys.append(o); });
+        ys.value = r.year; ys.onchange = () => { r.year = ys.value; r.touched = true; };
+        row.append(lab, ys); box.append(row);
+      }
+      list.append(box);
+    }
+    this.count();
+  },
+  count() { const n = [...this.rows.values()].filter((r) => r.on).length; $("#planCount").textContent = `${n} Kurse ausgewählt`; },
+  async save() {
+    const start = $("#planStart").value;
+    const byKey = new Map([...Store.courses.values()].filter((c) => c.igw).map((c) => [c.igw, c]));
+    let kept = 0;
+    for (const s of IGW_PLAN) for (const [key, name] of s.items) {
+      const r = this.rows.get(key), c = byKey.get(key);
+      if (r.on) { if (!c || c.year !== r.year) await Store.saveCourse({ ...(c || { id: uid8(), created: Date.now(), name }), igw: key, year: r.year }); }
+      else if (c) { if ([...Store.docs.values()].some((d) => d.course === c.id)) { kept++; continue; } await Store.deleteCourse(c.id); }
+    }
+    await Store.saveCourse({ ...(this.meta() || {}), id: "__plan", name: "", plan: true, start, created: this.meta()?.created || Date.now() });
+    close("#dlgPlan"); renderLibrary();
+    toast("Kursplan gespeichert." + (kept ? ` ${kept} abgewählte Kurs(e) mit Texten bleiben erhalten.` : ""), 4500);
+  },
+};
+$("#planStart").onchange = () => Plan.render();
+$("#planSave").onclick = () => Plan.save();
+
 const Library = {
   course: LS.get("course", ""),
-  sortedCourses() { return [...Store.courses.values()].sort((a, b) => a.name.localeCompare(b.name, "de")); },
+  sortedCourses() { return [...Store.courses.values()].filter((c) => c.id !== "__plan").sort((a, b) => a.name.localeCompare(b.name, "de")); },
+  // Kurse nach Studienjahr: [[jahr|"", [kurse]]], Jahre in Reihenfolge, ohne Jahr zuletzt
+  groupedCourses() {
+    const g = new Map(); for (const c of this.sortedCourses()) { const y = STUDY_YEARS.includes(c.year) ? c.year : ""; if (!g.has(y)) g.set(y, []); g.get(y).push(c); }
+    return [...g.entries()].sort((a, b) => (a[0] ? STUDY_YEARS.indexOf(a[0]) : 99) - (b[0] ? STUDY_YEARS.indexOf(b[0]) : 99));
+  },
   setCourse(id) { this.course = id; LS.set("course", id); $("#courseDelHint").hidden = true; $("#courseDelete").textContent = "Kurs löschen"; renderLibrary(); },
   docsInScope() { return [...Store.docs.values()].filter((d) => d.id !== "__sample" && (!this.course || d.course === this.course)); },
 };
 function fillCourseSelect(sel, value) {
   sel.replaceChildren(); const o = el("option", null, "Kein Kurs"); o.value = ""; sel.append(o);
-  for (const c of Library.sortedCourses()) { const x = el("option", null, c.name); x.value = c.id; sel.append(x); }
-  sel.value = Store.courses.has(value) ? value : "";
+  const groups = Library.groupedCourses();
+  if (groups.length <= 1 && !groups[0]?.[0]) for (const c of groups[0]?.[1] || []) { const x = el("option", null, c.name); x.value = c.id; sel.append(x); }
+  else for (const [y, cs] of groups) { const og = el("optgroup"); og.label = y ? Plan.label(y) : "Weitere Kurse"; for (const c of cs) { const x = el("option", null, c.name); x.value = c.id; og.append(x); } sel.append(og); }
+  sel.value = Store.courses.has(value) && value !== "__plan" ? value : "";
+}
+/* Jahr-Auswahl für einen Kurs (Kursleiste und „+ Kurs“) */
+function fillYearSelect(sel, value) {
+  sel.replaceChildren(); const o = el("option", null, "Ohne Studienjahr"); o.value = ""; sel.append(o);
+  for (const y of Plan.start() ? Plan.yearsFrom(Plan.start()) : STUDY_YEARS) { const x = el("option", null, Plan.label(y)); x.value = y; sel.append(x); }
+  sel.value = STUDY_YEARS.includes(value) ? value : "";
 }
 function fillTypeSelect(sel, value) { sel.replaceChildren(); for (const [v, t] of TYPES) { const o = el("option", null, t); o.value = v; sel.append(o); } sel.value = value || "buch"; }
 function renderCourses() {
   const nav = $("#courses"); nav.replaceChildren();
-  if (Library.course && !Store.courses.has(Library.course)) Library.course = "";
+  if (Library.course && (!Store.courses.has(Library.course) || Library.course === "__plan")) Library.course = "";
   const all = [...Store.docs.values()].filter((d) => d.id !== "__sample");
-  const chip = (id, name, n) => { const b = el("button", "cchip"); b.append(document.createTextNode(name), el("small", null, String(n))); b.setAttribute("aria-pressed", Library.course === id); b.onclick = () => Library.setCourse(id); nav.append(b); };
-  chip("", "Alle Texte", all.length);
-  for (const c of Library.sortedCourses()) chip(c.id, c.name, all.filter((d) => d.course === c.id).length);
-  const add = el("button", "cchip add", "+ Kurs"); add.onclick = () => { Library.renaming = null; $("#courseName").value = ""; $("#courseForm").hidden = false; $("#courseName").focus(); }; nav.append(add);
+  const chip = (box, id, name, n) => { const b = el("button", "cchip"); b.append(document.createTextNode(name), el("small", null, String(n))); b.setAttribute("aria-pressed", Library.course === id); b.onclick = () => Library.setCourse(id); box.append(b); };
+  const addBtn = () => { const add = el("button", "cchip add", "+ Kurs"); add.onclick = () => { Library.renaming = null; $("#courseName").value = ""; fillYearSelect($("#courseNewYear"), currentStudyYear()); $("#courseNewYear").hidden = false; $("#courseForm").hidden = false; $("#courseName").focus(); }; return add; };
+  const planBtn = () => { const p = el("button", "cchip plan", Plan.start() ? "Kursplan bearbeiten" : "IGW-Kursplan einrichten"); p.onclick = () => Plan.open(); return p; };
+  const groups = Library.groupedCourses();
+  const grouped = !!Plan.start() || groups.some(([y]) => y);
+  nav.classList.toggle("grouped", grouped);
+  if (!grouped) {
+    chip(nav, "", "Alle Texte", all.length);
+    for (const c of Library.sortedCourses()) chip(nav, c.id, c.name, all.filter((d) => d.course === c.id).length);
+    nav.append(addBtn(), planBtn());
+  } else {
+    const top = el("div", "ctop"); chip(top, "", "Alle Texte", all.length); top.append(addBtn(), planBtn()); nav.append(top);
+    const now = currentStudyYear(), hasNow = groups.some(([y]) => y === now);
+    Library.openYears ??= new Set(LS.get("openYears", []));
+    groups.forEach(([y, cs], k) => {
+      // aufgeklappt: aktuelles Jahr, Jahr des gewählten Kurses, selbst geöffnete Jahre (ohne aktuelles Jahr: das erste)
+      const isOpen = y === now || cs.some((c) => c.id === Library.course) || Library.openYears.has(y || "-") || (!hasNow && k === 0);
+      const g = el("details", "cgroup" + (y === now ? " cur" : "")); g.open = isOpen;
+      const n = cs.reduce((a, c) => a + all.filter((d) => d.course === c.id).length, 0);
+      const h = el("summary", "cgroup-h", y ? Plan.label(y) : "Weitere Kurse");
+      if (y === now) h.append(el("span", "now", "aktuell"));
+      h.append(el("span", "cnt", `${cs.length} Kurse${n ? ` · ${n} Texte` : ""}`));
+      g.addEventListener("toggle", () => { const key = y || "-"; if (g.open) Library.openYears.add(key); else Library.openYears.delete(key); LS.set("openYears", [...Library.openYears]); });
+      const chips = el("div", "cgroup-chips"); for (const c of cs) chip(chips, c.id, c.name, all.filter((d) => d.course === c.id).length);
+      g.append(h, chips); nav.append(g);
+    });
+  }
   const c = Store.courses.get(Library.course);
   $("#docsLabel").textContent = c ? c.name : "Alle Texte";
   $("#courseTools").hidden = !c;
+  if (c) fillYearSelect($("#courseYear"), c.year || "");
   $("#askScope").textContent = c ? `Kurs: ${c.name}` : "Alle Texte";
 }
 $("#courseSave").onclick = async () => {
   const name = $("#courseName").value.trim(); if (!name) return;
   if (Library.renaming) { const c = Store.courses.get(Library.renaming); await Store.saveCourse({ ...c, name }); }
-  else { const c = { id: uid8(), name, created: Date.now() }; await Store.saveCourse(c); Library.setCourse(c.id); }
+  else { const c = { id: uid8(), name, created: Date.now(), year: $("#courseNewYear").value }; await Store.saveCourse(c); Library.setCourse(c.id); }
   $("#courseForm").hidden = true;
 };
 $("#courseName").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#courseSave").click(); } });
 $("#courseCancel").onclick = () => ($("#courseForm").hidden = true);
-$("#courseRename").onclick = () => { const c = Store.courses.get(Library.course); if (!c) return; Library.renaming = c.id; $("#courseName").value = c.name; $("#courseForm").hidden = false; $("#courseName").focus(); };
+$("#courseRename").onclick = () => { const c = Store.courses.get(Library.course); if (!c) return; Library.renaming = c.id; $("#courseName").value = c.name; $("#courseNewYear").hidden = true; $("#courseForm").hidden = false; $("#courseName").focus(); };
+$("#courseYear").onchange = async () => { const c = Store.courses.get(Library.course); if (!c) return; await Store.saveCourse({ ...c, year: $("#courseYear").value }); toast($("#courseYear").value ? "Kurs in " + Plan.label($("#courseYear").value) + " einsortiert." : "Kurs ohne Studienjahr."); };
+$("#courseFolder").onclick = () => { Batch.target = Library.course; $("#folderIn").click(); };
 $("#courseDelete").onclick = async () => {
   if ($("#courseDelHint").hidden) { $("#courseDelHint").hidden = false; $("#courseDelete").textContent = "Wirklich löschen"; return; }
   const id = Library.course; Library.setCourse(""); await Store.deleteCourse(id); toast("Kurs gelöscht. Die Texte sind unter „Alle Texte“.");
@@ -2850,11 +3060,87 @@ if (isStandalone()) $("#btnPhone").hidden = true;
 $("#phoneCopy").onclick = async () => { const i = $("#phoneLink"); try { await navigator.clipboard.writeText(i.value); toast("Link kopiert."); } catch { i.focus(); i.select(); toast("Link ist markiert – jetzt kopieren."); } };
 if (navigator.share) { $("#phoneShare").hidden = false; $("#phoneShare").onclick = () => navigator.share({ title: "Lesestimme", url: $("#phoneLink").value }).catch(() => {}); }
 
-$("#fileIn").addEventListener("change", (e) => { Importer.pick(e.target.files); e.target.value = ""; });
+/* ================= Ordner importieren (mehrere Dateien auf einmal in einen Kurs) ================= */
+const Batch = {
+  SUPPORTED: /\.(pdf|epub|docx|pptx|txt|md|markdown|html?)$/i,
+  files: [], target: null, running: false, stop: false,
+  async open(list, courseId) {
+    const ai = !!(await Cap.sample);
+    const all = [...list].filter((f) => !/^\./.test(f.name) && !/(^|\/)__MACOSX\//.test(f.webkitRelativePath || ""));
+    this.files = all.filter((f) => this.SUPPORTED.test(f.name)).sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, "de", { numeric: true }));
+    const other = all.length - this.files.length;
+    const byExt = {}; for (const f of this.files) { const x = f.name.split(".").pop().toUpperCase().replace("MARKDOWN", "MD").replace("HTM", "HTML").replace("HTMLL", "HTML"); byExt[x] = (byExt[x] || 0) + 1; }
+    $("#batFound").textContent = this.files.length
+      ? `${this.files.length} ${this.files.length === 1 ? "Datei" : "Dateien"} gefunden (${Object.entries(byExt).map(([k, v]) => `${v} ${k}`).join(", ")}).` + (other ? ` ${other} andere Datei(en), z. B. Bilder, werden ausgelassen.` : "")
+      : "In diesem Ordner sind keine passenden Dateien (PDF, EPUB, Word, PowerPoint, TXT/MD/HTML).";
+    fillCourseSelect($("#batCourse"), courseId ?? this.target ?? Library.course);
+    this.target = null;
+    $("#batOcrLbl").textContent = ai ? "Eingescannte PDFs per KI-Texterkennung lesen (jede Seite zählt als eine Anfrage an dein Claude-Kontingent)" : "Eingescannte PDFs per Texterkennung lesen (dauert pro Seite einige Sekunden)";
+    $("#batOcr").checked = false;
+    $("#batProgress").hidden = true; $("#batLog").replaceChildren(); $("#batGo").hidden = false; $("#batGo").disabled = !this.files.length; $("#batCancel").textContent = "Abbrechen";
+    open("#dlgBatch");
+  },
+  log(cls, sym, text) { const li = el("li", cls); li.append(el("b", null, sym), el("span", null, text)); $("#batLog").append(li); li.scrollIntoView({ block: "nearest" }); },
+  async run() {
+    if (this.running || !this.files.length) return;
+    this.running = true; this.stop = false;
+    const course = $("#batCourse").value, n = this.files.length; let ok = 0, skip = 0, err = 0;
+    $("#batGo").hidden = true; $("#batProgress").hidden = false; $("#batLog").replaceChildren();
+    Importer.batchMode = true; Importer.batchOcr = $("#batOcr").checked;
+    try {
+      for (let i = 0; i < n && !this.stop; i++) {
+        const f = this.files[i];
+        $("#batBar").style.width = Math.round((i / n) * 100) + "%"; $("#batStatus").textContent = `Datei ${i + 1} von ${n}: ${f.name}`;
+        if ([...Store.docs.values()].some((d) => d.file === f.name && d.size === f.size && (d.course || "") === course)) { skip++; this.log("skip", "–", `${f.name}: schon in diesem Kurs`); continue; }
+        await Importer.pick([f]);
+        if (Importer.pickFailed) { err++; this.log("err", "✕", `${f.name}: konnte nicht gelesen werden (beschädigt oder passwortgeschützt?)`); continue; }
+        $("#impCourse").value = course; $("#impForceOcr").checked = false;
+        const r = await Importer.run();
+        if (r?.ok) { ok++; this.log("ok", "✓", r.meta.title + (r.warn?.length ? ` – ${r.warn.join(" ")}` : "")); }
+        else if (r?.skipped) { skip++; this.log("skip", "–", `${f.name}: eingescannt (${r.n} Seiten), übersprungen. Einzeln importieren oder Texterkennung oben anhaken.`); }
+        else if (r?.aborted) break;
+        else { err++; this.log("err", "✕", `${f.name}: ${r?.error || "Import fehlgeschlagen"}`); }
+      }
+    } finally {
+      Importer.batchMode = false; this.running = false;
+      $("#batBar").style.width = "100%";
+      $("#batStatus").textContent = (this.stop ? "Abgebrochen. " : "Fertig. ") + `${ok} importiert` + (skip ? `, ${skip} übersprungen` : "") + (err ? `, ${err} mit Fehler` : "") + ".";
+      $("#batCancel").textContent = "Schließen";
+      if (course && ok) Library.setCourse(course); else renderLibrary();
+    }
+  },
+  cancel() { if (this.running) { this.stop = true; Importer.cancel(); } else close("#dlgBatch"); },
+};
+$("#batGo").onclick = () => Batch.run();
+$("#batCancel").onclick = () => Batch.cancel();
+$("#batClose").onclick = () => Batch.cancel();
+$("#btnFolder").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); Batch.target = Library.course; $("#folderIn").click(); });
+$("#folderIn").addEventListener("change", (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) Batch.open(fs); });
+// Ordner (auch mit Unterordnern) per Drag & Drop einlesen
+async function filesFromEntries(entries) {
+  const out = [];
+  const walk = async (en) => {
+    if (en.isFile) { try { out.push(await new Promise((res, rej) => en.file(res, rej))); } catch {} }
+    else if (en.isDirectory) { const r = en.createReader(); let part; do { part = await new Promise((res) => r.readEntries(res, () => res([]))); for (const c of part) await walk(c); } while (part.length); }
+  };
+  for (const en of entries) await walk(en);
+  return out;
+}
+$("#fileIn").addEventListener("change", (e) => {
+  const fs = [...e.target.files]; e.target.value = "";
+  // mehrere Dokumente (keine Fotos) auf einmal: wie ein Ordner importieren
+  if (fs.length > 1 && !fs.every((f) => f.type.startsWith("image/"))) Batch.open(fs); else Importer.pick(fs);
+});
 const drop = $("#drop");
 ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
-drop.addEventListener("drop", (e) => Importer.pick(e.dataTransfer.files));
+drop.addEventListener("drop", async (e) => {
+  const entries = [...(e.dataTransfer.items || [])].map((i) => i.webkitGetAsEntry?.()).filter(Boolean); // synchron holen, bevor der Drop-Inhalt verfällt
+  const files = [...e.dataTransfer.files];
+  if (entries.some((en) => en.isDirectory)) { Batch.open(await filesFromEntries(entries)); return; }
+  if (files.length > 1 && !files.every((f) => f.type.startsWith("image/"))) { Batch.open(files); return; }
+  Importer.pick(files);
+});
 $("#importForm").addEventListener("submit", (e) => { e.preventDefault(); if (!Importer.busy) Importer.run(); });
 
 // Beim Lesen ändert sich alle 15 s nur der Lesestand: Notizspalte nur neu aufbauen, wenn sich Notizen geändert haben
